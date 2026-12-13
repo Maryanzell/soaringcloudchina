@@ -3156,7 +3156,7 @@
                     <div class="oi-board" id="oiBoard"></div>
                 </div>
                 <div class="oi-panel" id="oiKpiPanel">
-                    <div class="oi-panel-head"><h2>本月关键指标</h2><span class="oi-more">数据智能部 · 次日上午更新</span></div>
+                    <div class="oi-panel-head"><h2>本月关键指标</h2><span class="oi-more">信息技术部 · 次日上午更新</span></div>
                     <div class="oi-kpi" id="oiKpi"></div>
                 </div>
             </div>
@@ -6358,14 +6358,29 @@
            注意：DeepSeek 官方接口若被浏览器 CORS 拦截，需要自建一个转发，
                  把 DEEPSEEK_ENDPOINT 改成你的转发地址即可。
            ============================================================ */
-        let DEEPSEEK_API_KEY = 'sk-cd852b05daac400890b68ed71e7b27af ';
+        /* 出厂内置 Key：只在「这台浏览器没填过自己的 Key」时兜底使用。
+           注意：这份文件一旦放到公网（GitHub Pages 等），内置 Key 对所有人都是可见的，
+                 建议在「管理控制台 → 系统 → DeepSeek」里填自己的 Key，成本和安全都更可控。 */
+        const DEEPSEEK_BUILTIN = 'sk-cd852b05daac400890b68ed71e7b27af';
+        let DEEPSEEK_API_KEY = DEEPSEEK_BUILTIN;
         const DEEPSEEK_KEY_LS = 'oa-deepseek-key-v1';
         const DEEPSEEK_MODEL = 'deepseek-chat';
         const DEEPSEEK_ENDPOINT = 'https://api.deepseek.com/chat/completions';
+        function deepseekBuiltin() { return String(DEEPSEEK_BUILTIN || '').trim(); }
+        function deepseekStoredRaw() {
+            try { return localStorage.getItem(DEEPSEEK_KEY_LS); } catch (e) { return null; }
+        }
+        function deepseekUserKey() { return String(deepseekStoredRaw() || '').trim(); }
+        function deepseekDisabled() { return deepseekStoredRaw() === 'off'; }
+        /* 取值顺序：关掉 → 无；自己填的 → 用它；没填 → 用内置。 */
         function deepseekKey() {
-            let stored = '';
-            try { stored = localStorage.getItem(DEEPSEEK_KEY_LS) || ''; } catch (e) {}
-            return String(DEEPSEEK_API_KEY || stored || '').trim();
+            if (deepseekDisabled()) return '';
+            return deepseekUserKey() || deepseekBuiltin();
+        }
+        function deepseekKeySource() {
+            if (deepseekDisabled()) return 'off';
+            if (deepseekUserKey()) return 'mine';
+            return deepseekBuiltin() ? 'builtin' : 'none';
         }
 
         const STAFF_LOCAL = [
@@ -6450,7 +6465,7 @@
             },
             {
                 emp_no: '260002', pwd: '123456', name: '苏蕖', en: 'Sophia Su', grade: 'M7',
-                dept: '战略投资部', depts: ['战略投资部', '传媒中心'], titles: ['传媒中心高级总监', '云想衣裳执行副总裁'], uname: '一朵芙蕖', py: 'su qu', avatar: '苏', status: 'online',
+                dept: '传媒中心', depts: ['传媒中心'], titles: ['传媒中心高级总监', '云想衣裳执行副总裁'], uname: '一朵芙蕖', py: 'su qu', avatar: '苏', status: 'online',
                 bio: '好心态决定女人一生。', pinned: '【置顶】内容为主，预算为辅。今年重点：东方美学 + 城市影像。'},
             {
                 emp_no: '270903', pwd: '123456', name: '苏蕴', en: 'Evan Su', grade: 'M4',
@@ -6473,23 +6488,23 @@
             },
             {
                 emp_no: '150221', pwd: '123456', name: '方维', en: 'Wei Fang', grade: 'M6',
-                dept: '采购部', titles: ['采购部经理'], uname: '方维采购', py: 'fang wei', avatar: '方', status: 'online',
+                dept: '行政部', titles: ['采购经理'], uname: '方维采购', py: 'fang wei', avatar: '方', status: 'online',
                 bio: '比价三家，缺一家我不签。', pinned: '【置顶】Q4 供应商比价：同一品类至少三家，缺一家我退回重做。'
             },
             {
                 emp_no: '120455', pwd: '123456', name: '邵朗', en: 'Lang Shao', grade: 'M7',
-                dept: '供应链部', titles: ['供应链总监'], uname: '邵朗', py: 'shao lang', avatar: '邵', status: 'online',
+                dept: '行政部', titles: ['供应链总监'], uname: '邵朗', py: 'shao lang', avatar: '邵', status: 'online',
                 bio: '仓里有多少货，我心里有数。', pinned: ''
             },
             {
                 emp_no: '220318', pwd: '123456', name: '罗青禾', en: 'Qinghe Luo', grade: 'M6',
-                dept: '数据智能部', titles: ['数据智能部负责人'], uname: '青禾', py: 'luo qinghe', avatar: '罗', status: 'online',
+                dept: '信息技术部', titles: ['数据智能负责人'], uname: '青禾', py: 'luo qinghe', avatar: '罗', status: 'online',
                 bio: '口径不一致的数，一律不认。', pinned: '【置顶】数据导出一律走「数据调用」审批，不要在聊天里要名单。'
             },
             {
                 emp_no: '100208', pwd: '123456', name: '莫启', en: 'Qi Mo', grade: 'M6',
-                dept: '董事会办公室', titles: ['董事会办公室主任', '董事会秘书'], uname: '莫启', py: 'mo qi', avatar: '莫', status: 'online',
-                bio: '公文按字号排队。', pinned: '【置顶】发文一律走「公文 / 发文」审批，留档在董事会办公室。'
+                dept: '董事办', titles: ['董事办主任', '董事会秘书'], uname: '莫启', py: 'mo qi', avatar: '莫', status: 'online',
+                bio: '公文按字号排队。', pinned: '【置顶】发文一律走「公文 / 发文」审批，留档在董事办。'
             },
             {
                 emp_no: '130031', pwd: '123456', name: '陆怿', en: 'Yi Lu', grade: 'M6',
@@ -6707,13 +6722,13 @@
                    全部收束到财务部，总裁那边反而是空的。这批单子刻意覆盖：不同部门、
                    不同金额档（触发/不触发 CFO 与总裁）、不同审批类型。 */
                 { no: '#2030-0131', who: '陆怿（M6）', what: '立项：城东仓储改造（投资部主评）', type: 'project', amount: '¥8,600,000.00', flow: '投资部 → 财务部 → CFO → 总裁', state: '待审批', cls: 'warn', target: '080001', by: '130031', date: '12-11', note: '改造后出租率测算 +9 个百分点，回本 4.2 年。' },
-                { no: '#2030-0132', who: '邵朗（M7）', what: '采购：中庭导视系统更新（一期）', type: 'purchase', amount: '¥1,240,000.00', flow: '供应链部 → 采购部 → 财务部 → CFO → 总裁', state: '待审批', cls: 'warn', target: '080001', by: '120455', date: '12-11', note: '18 个购物中心同步招标，分两批到货。' },
+                { no: '#2030-0132', who: '邵朗（M7）', what: '采购：中庭导视系统更新（一期）', type: 'purchase', amount: '¥1,240,000.00', flow: '行政部（供应链）→ 财务部 → CFO → 总裁', state: '待审批', cls: 'warn', target: '080001', by: '120455', date: '12-11', note: '18 个购物中心同步招标，分两批到货。' },
                 { no: '#2030-0133', who: '黎眉（M5）', what: '报销：双十二全域投放追加（媒体采买）', type: 'expense', amount: '¥186,000.00', flow: '财务部 → 市场部 → CFO', state: '待审批', cls: 'warn', target: '080506', by: '110020', date: '12-11', note: '超出预算 12%，已由市场部自筹一半。' },
-                { no: '#2030-0134', who: '方维（M6）', what: '合同：华东 6 城保洁外包（三年期）', type: 'contract', amount: '¥23,000,000.00', flow: '采购部 → 法务部 → 财务部 → CFO → 总裁', state: '待审批', cls: 'warn', target: '080001', by: '150221', date: '12-11', note: '三年框架，单价较上期下降 6.4%。' },
-                { no: '#2030-0135', who: '罗青禾（M6）', what: '数据导出：会员消费明细（全量，合规审计用）', type: 'data', amount: '', flow: '数据智能部 → 总裁', state: '待审批', cls: 'warn', target: '080001', by: '220318', date: '12-11', note: '仅用于年度合规审计，导出后 7 日内销毁。' },
-                { no: '#2030-0136', who: '莫启（M6）', what: '公文：2031 年度经营目标责任书（下发）', type: 'doc', amount: '', flow: '董事会办公室 → 总裁签发', state: '待审批', cls: 'warn', target: '080001', by: '100208', date: '12-11', note: '各事业部 12-20 前回签。' },
+                { no: '#2030-0134', who: '方维（M6）', what: '合同：华东 6 城保洁外包（三年期）', type: 'contract', amount: '¥23,000,000.00', flow: '行政部（采购）→ 法务部 → 财务部 → CFO → 总裁', state: '待审批', cls: 'warn', target: '080001', by: '150221', date: '12-11', note: '三年框架，单价较上期下降 6.4%。' },
+                { no: '#2030-0135', who: '罗青禾（M6）', what: '数据导出：会员消费明细（全量，合规审计用）', type: 'data', amount: '', flow: '信息技术部 → 总裁', state: '待审批', cls: 'warn', target: '080001', by: '220318', date: '12-11', note: '仅用于年度合规审计，导出后 7 日内销毁。' },
+                { no: '#2030-0136', who: '莫启（M6）', what: '公文：2031 年度经营目标责任书（下发）', type: 'doc', amount: '', flow: '董事办 → 总裁签发', state: '待审批', cls: 'warn', target: '080001', by: '100208', date: '12-11', note: '各事业部 12-20 前回签。' },
                 { no: '#2030-0137', who: '施宝兰（M5）', what: '派车：董事会成员苏京—沪城往返（3 天）', type: 'dispatch', amount: '¥4,800.00', flow: '行政部 → 财务部', state: '待审批', cls: 'warn', target: '080506', by: '900012', date: '12-11', note: '含司机与高速费。' },
-                { no: '#2030-0138', who: '俞祠（P3）', what: '用章：某政府框架协议（公章）', type: 'seal', amount: '', flow: '法务部 → 董事会办公室', state: '待审批', cls: 'warn', target: '100208', by: '240566', date: '12-11', note: '第 11 版，条款已锁定。' }
+                { no: '#2030-0138', who: '俞祠（P3）', what: '用章：某政府框架协议（公章）', type: 'seal', amount: '', flow: '法务部 → 董事办', state: '待审批', cls: 'warn', target: '100208', by: '240566', date: '12-11', note: '第 11 版，条款已锁定。' }
             ],
             threads: [
                 { a: '张羽', b: '傅春行', msgs: [
@@ -6958,6 +6973,11 @@
         function oaEnsureStaffVer(list, ver) {
             return (list || []).map(a => Object.assign({}, a, { ver: ver }));
         }
+        /* 2026-12 组织架构调整：旧存档里这些人的部门名已经被撤销，
+           不迁移的话他们会在通讯录里整条消失（分组只按现存部门渲染）。
+           必须放在这里：7378 行启动时就会调 oaLoadStaffStore，
+           如果声明写在下面（8765 行 ORG_DEPTS 旁边）会踩 TDZ，整段脚本直接中断。 */
+        const OA_DEPT_MIGRATE = { '采购部': '行政部', '供应链部': '行政部', '数据智能部': '信息技术部', '战略投资部': '传媒中心', '董事会办公室': '董事办' };
         function oaLoadStaffStore(ver) {
             let saved = null;
             try {
@@ -7012,6 +7032,20 @@
                允许后来登录的人在个人资料里改掉 2008 年的职务，等于篡改史实。
                这一段原来写在这里，但那时 STAFF_OLD_LOCK 还没赋值（const 在后面才声明），
                永远不生效；现在挪到下面 STAFF_OLD_LOCK 定义之后。 */
+            /* 组织架构调整后的部门名迁移（只动部门，不动职务/简介，避免覆盖管理员改过的资料） */
+            if (ver === 'new') {
+                const fixOne = v => OA_DEPT_MIGRATE[String(v || '').trim()] || v;
+                arr.forEach(a => {
+                    if (!a || typeof a !== 'object') return;
+                    const d = fixOne(a.dept);
+                    if (d !== a.dept) { a.dept = d; migrated = true; }
+                    if (Array.isArray(a.depts)) {
+                        const nd = [];
+                        a.depts.map(fixOne).forEach(x => { if (x && nd.indexOf(x) < 0) nd.push(x); });
+                        if (String(nd) !== String(a.depts)) { a.depts = nd; migrated = true; }
+                    }
+                });
+            }
             arr = oaEnsureStaffVer(arr, ver);
             if (migrated) { try { localStorage.setItem(oaStaffKey(ver), JSON.stringify(arr)); } catch (e) {} }
             if (ver === 'new') { STAFF_NEW = arr; if (!activeVer) STAFF_DB = arr; }
@@ -7913,7 +7947,7 @@
                    ['2008-12-05', '华信关联交易复核', '财务部', '09:30']]
                 : [['2030-12-15', '年度审计进场', '审计委员会', '全天'], ['2030-12-18', 'Q4 经营分析会', '总裁办', '全天'],
                    ['2030-12-24', '云际虹彩汇年度会员日', '会员中心', '全天'], ['2030-12-31', '年终结算关账', '财务部', '20:00'],
-                   ['2027-01-04', '集团年度工作会', '董事会办公室', '全天']];
+                   ['2027-01-04', '集团年度工作会', '董事办', '全天']];
             const mine = (OA && Array.isArray(OA.schedules)) ? OA.schedules.filter(s => String(s.owner || s.by || '').toUpperCase() === oaMeNo()) : [];
             const rows = fixed.map(f => '<tr><td>' + f[0] + '</td><td>' + esc2(f[1]) + '</td><td>' + esc2(f[2]) + '</td><td>' + esc2(f[3]) + '</td></tr>').join('')
                 + mine.map(s => '<tr><td>' + esc2(String(s.date || s.d || '').slice(0, 10)) + '</td><td>' + esc2(s.title || s.t || '（未命名）') + '</td><td>我的日程</td><td>' + esc2(s.time || '') + '</td></tr>').join('');
@@ -7940,7 +7974,7 @@
                 ['模板', '对外公函模板', '总裁办', '2025-12-01'],
                 ['模板', '项目立项申请书', '投资部', '2025-09-02'],
                 ['纪要', '2030 年度经营会议纪要', '总裁办', '2030-01-12'],
-                ['纪要', '集团战略研讨会纪要', '董事会办公室', '2025-10-18']
+                ['纪要', '集团战略研讨会纪要', '董事办', '2025-10-18']
             ];
             return '<div class="sheet-title">制度文库</div><div class="sheet-desc">规章、模板与纪要（仅展示，不提供下载）。</div>'
                 + docs.map(d => '<div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)"><div><span class="oa-feed-kind">' + d[0] + '</span><b style="font-size:13px;margin-left:6px">' + d[1] + '</b><div style="font-size:12px;color:var(--text-light);margin-top:3px">' + d[2] + ' · ' + d[3] + '</div></div></div>').join('');
@@ -7996,7 +8030,7 @@
             { day: '周五', duty: '施宝兰', dept: '行政部 · 900012', note: '车辆调度截止 15:00' }
         ];
         const OI_BIRTHDAY = [ /* 生日：只放"当月"，不写年份 —— 真实的内部通讯录也不写年份 */
-            { day: 3, no: '120455', name: '邵朗', dept: '供应链部' },
+            { day: 3, no: '120455', name: '邵朗', dept: '行政部' },
             { day: 9, no: '240566', name: '俞祠', dept: '法务部' },
             { day: 15, no: '160022', name: '顾花裳', dept: '人力资源部' },
             { day: 21, no: '120003', name: '萧月', dept: '地产事业部' },
@@ -8013,9 +8047,9 @@
         const OI_DOCS = [
             { t: '员工手册（2030 修订）', v: 'v6.2', tag: '人力资源部' },
             { t: '差旅与报销管理办法', v: 'v4.1', tag: '财务部' },
-            { t: '关联方交易管理办法', v: 'v2.0', tag: '董事会办公室' },
+            { t: '关联方交易管理办法', v: 'v2.0', tag: '董事办' },
             { t: '合同用印审批指引', v: 'v3.5', tag: '法务部' },
-            { t: '数据分级与外部调用规范', v: 'v1.8', tag: '数据智能部' },
+            { t: '数据分级与外部调用规范', v: 'v1.8', tag: '信息技术部' },
             { t: 'OA 系统使用手册', v: 'v7.8', tag: '信息技术部' }
         ];
         function oiRenderBoard() {
@@ -8745,7 +8779,9 @@
             return head + `<div class="oa-card oa-nt-list">${rows}</div>`;
         }
 
-        const ORG_DEPTS = ['总裁办', '投资部', '战略投资部', '市场部', '财务部', '人力资源部', '法务部', '信息技术部', '品牌部', '行政部', '地产事业部', '商管中心', '传媒中心', '海外事务部', '采购部', '供应链部', '数据智能部', '董事会办公室'];
+        /* 董事办排在最前（总裁办之前）：它是董事会的办事机构，不归总裁序列。
+           战略投资部已并入投资部；采购/供应链归行政部；数据智能归信息技术部。 */
+        const ORG_DEPTS = ['董事办', '总裁办', '投资部', '市场部', '财务部', '人力资源部', '法务部', '信息技术部', '品牌部', '行政部', '地产事业部', '商管中心', '传媒中心', '海外事务部'];
         const ORG_BOARD = [
             ['战略委员会', '战略方向与重大投资'],
             ['审计委员会', '财务报告与内控'],
@@ -8764,36 +8800,41 @@
                   { name: '总经理', grade: 'M9', note: 'CEO' },
                   { name: '副总裁与大区总裁', grade: 'M8', note: 'CFO / CTO / COO / CIO / CMO 与各大区总裁' },
                   { name: '总部职能', children: [
-                      { name: '总裁办' }, { name: '投资部' }, { name: '战略投资部' }, { name: '市场部' }, { name: '财务部' },
-                      { name: '人力资源部' }, { name: '法务部' }, { name: '信息技术部' }, { name: '品牌部' }, { name: '行政部' },
-                      { name: '采购部' }, { name: '供应链部' }, { name: '数据智能部' }
+                      { name: '董事办', grade: 'M6', note: '归口董事会，办文办事办会' },
+                      { name: '总裁办' }, { name: '投资部' }, { name: '市场部' }, { name: '财务部' },
+                      { name: '人力资源部' }, { name: '法务部' }, { name: '信息技术部' }, { name: '品牌部' }, { name: '行政部' }
                   ] },
                   { name: '事业部 / 业务中心', children: [
                       { name: '地产事业部' }, { name: '商管中心' }, { name: '传媒中心' }, { name: '海外事务部' }
                   ] },
-                  { name: '董事会办公室', grade: 'M6', note: '归口董事会，办文办事办会' }
               ] }
         ];
         /* ---- 职级表（M 管理 / L 专业综合 / P 专业技术 / S 支持） ---- */
-        const GRADE_TABLE = {
-            G1: ['基层管理'], G2: ['高级基层管理'], G3: ['经理'], G4: ['高级经理'], G5: ['部门分管负责人'],
-            G6: ['部门副总经理'], G7: ['董事长 / 总裁'], G8: ['总经理'], G9: ['区域总裁 / 事业部总裁'], G10: ['董事长'],
-            M1: ['主管'], M2: ['高级主管'], M3: ['经理'], M4: ['高级经理'], M5: ['总监'],
-            M6: ['高级总监'], M7: ['助理副总裁'], M8: ['副总裁 / 高级副总裁'], M9: ['执行副总裁 / 区域总裁'],
-            M10: ['总裁', '集团执行总裁，最高管理职级（董事长不在本序列）'],
-            L1: ['实习生 / 外包初级'], L2: ['实习生（高级）/ 外包中级'], L3: ['外包高级 / 劳务派遣'],
-            L4: ['专员'], L5: ['高级专员'], L6: ['资深专员'], L7: ['专家 / 主管预备'],
-            P1: ['初级顾问'], P2: ['顾问'], P3: ['高级顾问'], P4: ['资深专家'], P5: ['首席专家'],
-            S1: ['初级支持'], S2: ['支持专员'], S3: ['高级支持'], S4: ['支持主管'], S5: ['支持经理']
-        };
+        /* 职级表：[职级, 对应职称] 的数组。必须是数组——oaGradeName() 与档案导出都用 .filter(x => x[0] === g)
+           查找。此前误写成对象字面量，导致 oaGradeName() 抛 TypeError、职级说明弹层整个打不开。 */
+        const GRADE_TABLE = [
+            ['G1', '基层管理'], ['G2', '高级基层管理'], ['G3', '经理'], ['G4', '高级经理'], ['G5', '部门分管负责人'],
+            ['G6', '部门副总经理'], ['G7', '董事长 / 总裁'], ['G8', '总经理'], ['G9', '区域总裁 / 事业部总裁'], ['G10', '董事长'],
+            ['M1', '主管'], ['M2', '高级主管'], ['M3', '经理'], ['M4', '高级经理'], ['M5', '总监'],
+            ['M6', '高级总监'], ['M7', '助理副总裁'], ['M8', '副总裁 / 高级副总裁'], ['M9', '执行副总裁 / 区域总裁'],
+            ['M10', '总裁 / 集团执行总裁'],
+            ['L1', '实习生 / 外包初级'], ['L2', '实习生（高级）/ 外包中级'], ['L3', '外包高级 / 劳务派遣'],
+            ['L4', '专员'], ['L5', '高级专员'], ['L6', '资深专员'], ['L7', '专家 / 主管预备'],
+            ['P1', '初级顾问'], ['P2', '顾问'], ['P3', '高级顾问'], ['P4', '资深专家'], ['P5', '首席专家'],
+            ['S1', '初级支持'], ['S2', '支持专员'], ['S3', '高级支持'], ['S4', '支持主管'], ['S5', '支持经理']
+        ];
         const GRADE_DUTY = {
             M1: '基层管理起点，带小组', M2: '带小团队，跨组协调', M3: '部门内一个业务模块负责人',
             M4: '部门内多个模块统筹', M5: '部门负责人', M6: '大部门或区域公司负责人',
             M7: '分管若干部门，进入集团中层决策圈', M8: '分管一条业务线（CFO / CTO / COO / CIO / CMO、大区总裁）',
             M9: 'CEO', M10: '总揽总部事务，最高管理职级',
-            L4: '应届校招生起步', L7: '综合序列顶端，可晋升 M1 或 P3',
-            P3: '可独立承担模块', P5: '对口条线最高专业职级',
-            S1: '保洁、保安、勤杂', S2: '前台、司机', S3: '行政助理、车队调度', S5: '后勤 / 物业条线负责人'
+            L1: '实习 / 外包初级，做基础事务', L2: '实习（高级）/ 外包中级，独立跑流程',
+            L3: '外包高级 / 劳务派遣，带小组干活', L4: '应届校招生起步',
+            L5: '能独立跟一条线的事务', L6: '资深专员，能带新人', L7: '综合序列顶端，可晋升 M1 或 P3',
+            P1: '初级顾问，做资料与调研', P2: '顾问，独立出结论',
+            P3: '可独立承担模块', P4: '资深专家，跨部门定口径', P5: '对口条线最高专业职级',
+            S1: '保洁、保安、勤杂', S2: '前台、司机', S3: '行政助理、车队调度',
+            S4: '支持主管，管一支后勤小队', S5: '后勤 / 物业条线负责人'
         };
         function oaGradeDuty(g) { return GRADE_DUTY[String(g || '').toUpperCase()] || ''; }
         function oaGradeName(g) {
@@ -9748,7 +9789,7 @@
                 "<div class=\"oa-ar\" role=\"dialog\" aria-modal=\"true\" aria-label=\"年度报告\">" +
                 "<div class=\"oa-ar-top\"><b>【升云员工年度报告】" + rep.yr + "</b><button type=\"button\" data-ar-close aria-label=\"关闭\">×</button></div>" +
                 "<div class=\"oa-ar-body\"><div class=\"oa-ar-h\">升云员工年度报告</div>" + body +
-                "<div class=\"oa-ar-sig\">—— 升云集团 人力资源部 · 董事会办公室　" + rep.yr + "</div>" +
+                "<div class=\"oa-ar-sig\">—— 升云集团 人力资源部 · 董事办　" + rep.yr + "</div>" +
                 "<div class=\"oa-ar-h\" style=\"margin-top:22px\">留 言 板</div>" + wall + "</div>" +
                 "<div class=\"oa-ar-foot\"><span>" + rep.footer + "</span><button class=\"oa-btn tiny primary\" type=\"button\" data-ar-close>我已知悉</button></div>" +
                 "</div></div>";
@@ -10629,17 +10670,17 @@
                                 {k:'period',t:'时间',type:'text',required:true},
                                 {k:'amount',t:'费用',type:'number'},
                                 {k:'file',t:'报名表',type:'file'}] },
-            bidding:  { name:'招投标 / 供应商', label:'供应链', color:'#8A6A3C', owner:'采购部', amountKey:'amount',
+            bidding:  { name:'招投标 / 供应商', label:'供应链', color:'#8A6A3C', owner:'行政部', amountKey:'amount',
                         fields:[{k:'project',t:'项目名称',type:'text',required:true},
                                 {k:'vendor',t:'投标 / 供应商',type:'text',required:true},
                                 {k:'amount',t:'预估金额',type:'number'},
                                 {k:'file',t:'标书 / 资质',type:'file'}] },
-            sample:   { name:'样品出库', label:'供应链', color:'#8A6A3C', owner:'供应链部', amountKey:'amount',
+            sample:   { name:'样品出库', label:'供应链', color:'#8A6A3C', owner:'行政部', amountKey:'amount',
                         fields:[{k:'item',t:'品名 / 型号',type:'text',required:true},
                                 {k:'qty',t:'数量',type:'number',required:true},
                                 {k:'price',t:'账面单价',type:'number'},
                                 {k:'reason',t:'用途',type:'text',required:true}] },
-            data:     { name:'数据调用 / 导出', label:'信息化', color:'#2E6A5A', owner:'数据智能部', amountKey:'',
+            data:     { name:'数据调用 / 导出', label:'信息化', color:'#2E6A5A', owner:'信息技术部', amountKey:'',
                         fields:[{k:'dataset',t:'数据集',type:'text',required:true},
                                 {k:'range',t:'范围',type:'text',required:true},
                                 {k:'reason',t:'用途',type:'text',required:true}] },
@@ -10647,7 +10688,7 @@
                         fields:[{k:'kind2',t:'类别',type:'select',options:['用车','餐补','住宿','办公用品']},
                                 {k:'reason',t:'事由',type:'text',required:true},
                                 {k:'amount',t:'金额',type:'number'}] },
-            doc:      { name:'公文 / 发文', label:'行政', color:'#8C4A42', owner:'董事会办公室', amountKey:'',
+            doc:      { name:'公文 / 发文', label:'行政', color:'#8C4A42', owner:'董事办', amountKey:'',
                         fields:[{k:'docNo',t:'拟发文号',type:'text',required:true},
                                 {k:'subject',t:'公文标题',type:'text',required:true},
                                 {k:'scope',t:'发送范围',type:'select',options:['集团全员','各事业部','董事会','政府部门']},
@@ -10700,8 +10741,8 @@
             expense:'发起人部门 → 财务部（≥5 万）/ CFO（≥50 万）/ 总裁（≥500 万）',
             travel:'发起人部门 → 财务部（≥2 万）/ CFO（≥20 万）/ 总裁（≥200 万）',
             leave:'发起人部门 → 人力资源部（超过 3 天加总裁）',
-            project:'发起人部门 → 战略投资部 / CFO（≥500 万）/ 总裁（≥1000 万）',
-            purchase:'发起人部门 → 采购部 → 财务部 / CFO（≥10 万）/ 总裁（≥50 万）',
+            project:'发起人部门 → 投资部 / CFO（≥500 万）/ 总裁（≥1000 万）',
+            purchase:'发起人部门 → 行政部（采购）→ 财务部 / CFO（≥10 万）/ 总裁（≥50 万）',
             seal:'发起人部门 → 法务部 [→ 指定部门] → 总裁',
             hr:'人力资源部 → 总裁', contract:'发起人部门 → [对接部门] → 法务部 → 财务部 / CFO / 总裁',
             media:'发起人部门 → 市场部 → 财务部 / CFO（≥30 万）/ 总裁（≥200 万）',
@@ -10709,16 +10750,16 @@
             budget:'发起人部门 → 财务部 / CFO（≥200 万）/ 总裁（≥1000 万）',
             it:'发起人部门 → 信息技术部（涉及管理员 / 服务器加总裁）',
             training:'发起人部门 → 人力资源部 / CFO（≥10 万）',
-            bidding:'发起人部门 → 供应链部 → 采购部 → 法务部 / 总裁（≥1000 万）',
-            sample:'发起人部门 → 供应链部 / CFO（≥20 万）',
-            data:'发起人部门 → 数据智能部（导出 / 涉密加总裁）',
+            bidding:'发起人部门 → 行政部（供应链）→ 法务部 / 总裁（≥1000 万）',
+            sample:'发起人部门 → 行政部（供应链）/ CFO（≥20 万）',
+            data:'发起人部门 → 信息技术部（导出 / 涉密加总裁）',
             dispatch:'发起人部门 → 行政部 / CFO（≥5 万）',
-            doc:'董事会办公室（留档）→ 总裁签发',
+            doc:'董事办（留档）→ 总裁签发',
             other:'发起人部门 → 自选部门 / 大额或勾选加总裁',
             system:'发起人部门 → 信息技术部（涉及管理员加总裁）',
             constr:'发起人部门 → 地产事业部 → 财务部（≥100 万 CFO / ≥1000 万 总裁）',
             lease:'发起人部门 → 商管中心 → 财务部（≥30 万 CFO / ≥300 万 总裁）',
-            pr:'发起人部门 → 传媒中心 → 董事会办公室（涉海外 / 上市公司口径加总裁）',
+            pr:'发起人部门 → 传媒中心 → 董事办（涉海外 / 上市公司口径加总裁）',
             visa:'发起人部门 → 海外事务部 → 人力资源部 → 财务部 / CFO（≥10 万）',
             brand:'发起人部门 → 品牌部 → 市场部（对外投放再加传媒中心）',
             invest:'发起人部门 → 投资部 → 财务部 → CFO（≥1000 万）/ 总裁（≥5000 万）'
@@ -10943,7 +10984,7 @@
             if (!d) return null;
             /* 部门负责人以这张表为准（新老两版各一套），表里没有的才按职级自动选。
                原因：审批链要「每张单子都落到一个真人手上」，自动选会把
-               董事会、战略投资部、地产事业部这些高管扎堆的部门选错人。 */
+               董事会、投资部、地产事业部这些高管扎堆的部门选错人。 */
             const ov = (typeof OA_DEPT_HEAD !== 'undefined') ? (OA_DEPT_HEAD[oaIsLegacy() ? 'old' : 'new'] || {}) : {};
             const forced = ov[d];
             if (forced) {
@@ -10966,8 +11007,7 @@
             new: {
                 '董事会': '080001', '总裁办': '190733', '财务部': '080506', '法务部': '240566',
                 '人力资源部': '160022', '信息技术部': '140008', '市场部': '110020', '品牌部': '230712',
-                '行政部': '900012', '采购部': '150221', '供应链部': '120455', '数据智能部': '220318',
-                '董事会办公室': '100208', '投资部': '130031', '战略投资部': '260002',
+                '行政部': '900012', '董事办': '100208', '投资部': '130031',
                 '地产事业部': '120003', '商管中心': '250455', '传媒中心': '240631', '海外事务部': '980387'
             },
             old: {
@@ -11160,11 +11200,12 @@
                     push('dept', '人力资源部');
                     if (oaApprLeaveDays(a) > 3) push('person', '', APPR_CEO_NO);
                 } else if (t === 'purchase' || t === 'bidding' || t === 'contract') {
-                    /* 采购 / 招投标 / 合同：三关固定（本部门 → 采购部或法务部 → 财务部），
+                    /* 采购 / 招投标 / 合同：三关固定（本部门 → 行政部或法务部 → 财务部），
                        金额只决定要不要加 CFO / 总裁 —— 每个部门都有活干。 */
                     if (myDept) push('dept', myDept);
-                    if (t === 'purchase') { push('dept', '采购部'); push('dept', '供应链部'); }
-                    if (t === 'bidding') { push('dept', '采购部'); push('dept', '供应链部'); push('dept', '法务部'); }
+                    /* 采购部与供应链部已合并进行政部，两关并成一关，避免同一部门被连推两次 */
+                    if (t === 'purchase' || t === 'bidding') push('dept', '行政部');
+                    if (t === 'bidding') push('dept', '法务部');
                     if (t === 'contract') {
                         const party = fld('partyDept');
                         if (party && oaDeptExists(party)) push('dept', party);
@@ -11180,11 +11221,11 @@
                     if (amt >= 5000000) push('person', '', APPR_CFO_NO);
                     if (amt >= 10000000) push('person', '', APPR_CEO_NO);
                 } else if (t === 'seal') {
-                    /* 用章：法务把关 → 用章部门确认 → 董事会办公室留档（不惊动总裁，除非金额很大） */
+                    /* 用章：法务把关 → 用章部门确认 → 董事办留档（不惊动总裁，除非金额很大） */
                     push('dept', '法务部');
                     const tb2 = fld('targetDept');
                     if (tb2 && oaDeptExists(tb2)) push('dept', tb2);
-                    push('dept', t === 'seal' ? '董事会办公室' : '财务部');
+                    push('dept', t === 'seal' ? '董事办' : '财务部');
                     if (amt >= 5000000) push('person', '', APPR_CEO_NO);
                 } else if (t === 'budget') {
                     /* 预算/追加：本部门 → 财务部 → 大额 CFO → 特大 总裁 */
@@ -11201,12 +11242,12 @@
                     push('dept', '财务部');
                     if (amt >= 100000) push('person', '', APPR_CFO_NO);
                 } else if (t === 'sample') {
-                    /* 样品出库（市场部/销售用）：供应链部放行 → 财务部核成本 */
-                    push('dept', '供应链部');
+                    /* 样品出库（市场部/销售用）：行政部（供应链）放行 → 财务部核成本 */
+                    push('dept', '行政部');
                     push('dept', '财务部');
                     if (amt >= 200000) push('person', '', APPR_CFO_NO);
                 } else if (t === 'data') {
-                    push('dept', '数据智能部');
+                    push('dept', '信息技术部');
                     if (/全量|导出|客户明细|涉密/.test(JSON.stringify((a && a.fields) || {}))) push('person', '', APPR_CEO_NO);
                 } else if (t === 'dispatch') {
                     /* 行政派车/餐补：行政部 → 财务部核销 */
@@ -11214,8 +11255,8 @@
                     push('dept', '财务部');
                     if (amt >= 50000) push('person', '', APPR_CFO_NO);
                 } else if (t === 'doc') {
-                    /* 公文发文：董事会办公室留档 → 总裁签发 */
-                    push('dept', '董事会办公室');
+                    /* 公文发文：董事办留档 → 总裁签发 */
+                    push('dept', '董事办');
                     push('person', '', APPR_CEO_NO);
                 } else if (t === 'media') {
                     push('dept', '市场部');
@@ -12783,11 +12824,17 @@
             }
             return '';
         }
-        async function deepseekChat(messages) {
-            const key = deepseekKey();
-            if (!key) return null;
+        function deepseekErrHint(status) {
+            if (status === 401 || status === 403) return 'Key 无效或没有权限';
+            if (status === 402) return '账户余额不足';
+            if (status === 429) return '请求太频繁 / 额度用尽';
+            if (status >= 500) return 'DeepSeek 服务端故障';
+            return '';
+        }
+        async function deepseekOnce(messages, key, ms) {
+            const span = ms || 15000;
             const ctrl = new AbortController();
-            const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 15000);
+            const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, span);
             try {
                 const res = await fetch(DEEPSEEK_ENDPOINT, {
                     method: 'POST',
@@ -12795,15 +12842,41 @@
                     body: JSON.stringify({ model: DEEPSEEK_MODEL, messages: messages, temperature: 0.7, max_tokens: 800 }),
                     signal: ctrl.signal
                 });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
+                if (!res.ok) {
+                    let detail = '';
+                    try {
+                        const j = await res.json();
+                        detail = String((j && j.error && (j.error.message || j.error.type)) || '').slice(0, 120);
+                    } catch (e) {}
+                    const hint = deepseekErrHint(res.status);
+                    throw new Error('HTTP ' + res.status + (hint ? ' · ' + hint : '') + (detail ? ' · ' + detail : ''));
+                }
                 const data = await res.json();
                 const msg = (data.choices && data.choices[0] && data.choices[0].message) || null;
                 return msg ? msg.content : '';
             } catch (err) {
-                if (err && err.name === 'AbortError') throw new Error('请求超时（15 秒）');
+                if (err && err.name === 'AbortError') throw new Error('请求超时（' + Math.max(1, Math.round(span / 1000)) + ' 秒）');
+                if (err && err.name === 'TypeError') throw new Error('连不上 api.deepseek.com（网络被拦、代理或断网）');
                 throw err;
             } finally {
                 clearTimeout(timer);
+            }
+        }
+        async function deepseekChat(messages) {
+            const key = deepseekKey();
+            if (!key) return null;
+            try {
+                return await deepseekOnce(messages, key);
+            } catch (err) {
+                /* 自己填的 Key 被拒（无效 / 欠费 / 无权限）→ 自动退回内置 Key 再试一次 */
+                const msg = String((err && err.message) || '');
+                const mine = deepseekUserKey(), builtin = deepseekBuiltin();
+                if (/HTTP (401|402|403)/.test(msg) && mine && builtin && mine !== builtin) {
+                    const r = await deepseekOnce(messages, builtin);
+                    window.__oaAiFallback = true;
+                    return r;
+                }
+                throw err;
             }
         }
         function assistSetBusy(v) {
@@ -12858,8 +12931,7 @@
                 const r = assistReply(v);
                 assistHistory.push({ role: 'assistant', content: r.plain });
                 pushBubble(r.plain, false, r.html, r.plain);
-                const why = /超时/.test(String((err && err.message) || '')) ? '请求超时' : '网络或接口异常';
-                pushBubble('（DeepSeek ' + why + '，已切换本地话术）');
+                pushBubble('（小棉连不上 DeepSeek：' + String((err && err.message) || '网络异常') + '，已切回本地话术）');
             } finally {
                 assistSetBusy(false);
             }
@@ -13586,16 +13658,17 @@ create policy oa_state_write on public.oa_state for all using (true) with check 
                 <label class="adm-f"><span>导入用 JSON（粘进上面的框，再点导入）</span><textarea id="admIO" rows="5" placeholder='{"version":"v8.4.0 (2030)","accounts":[...],"data":{...}}'></textarea></label>
                 <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--oa-line)">
                     <b style="color:var(--oa-ink);font-size:13px">DeepSeek 智能助手小棉</b>
-                    <span style="margin-left:8px;font-size:11.5px;color:${deepseekKey() ? 'var(--oa-brand2)' : 'var(--oa-ink2)'}">${deepseekKey() ? '已配置 Key' : '未配置 Key，当前使用本地话术'}</span>
+                    <span style="margin-left:8px;font-size:11.5px;color:${deepseekKey() ? 'var(--oa-brand2)' : 'var(--oa-ink2)'}">${deepseekKey() ? (deepseekKeySource() === 'builtin' ? '使用内置 Key' : '使用你填的 Key') : '未配置 Key，当前使用本地话术'}</span>
                     <form class="adm-form" data-oa-form="ai" style="margin-top:8px">
                         <label class="adm-f wide"><span>DeepSeek API Key</span><input name="dskey" type="password" autocomplete="new-password" placeholder="${deepseekKey() ? '已保存，留空表示不修改' : 'sk-...（在 platform.deepseek.com 创建）'}"></label>
                         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
                             <button class="adm-submit" type="submit" style="flex:0 0 auto;min-width:130px">保存 Key</button>
                             <button class="oa-btn" type="button" id="admAiTest" style="align-self:center">测试连接</button>
                             <button class="oa-btn" type="button" id="admAiClear" style="align-self:center">清除 Key</button>
+                            <button class="oa-btn" type="button" id="admAiBuiltin" style="align-self:center">用内置 Key</button>
                         </div>
                     </form>
-                    <div style="font-size:11px;color:var(--oa-ink2);line-height:1.8;margin-top:4px">Key 只保存在当前浏览器，不会上传到 Supabase；每台设备需要各自填一次。</div>
+                    <div style="font-size:11px;color:var(--oa-ink2);line-height:1.8;margin-top:4px">Key 只保存在当前浏览器，不会上传到 Supabase；每台设备需要各自填一次。<br>「清除 Key」= 关掉云端 AI、改用本地话术；「用内置 Key」= 回到出厂设置。</div>
                 </div>
                 <div style="font-size:12px;color:var(--oa-ink2);line-height:1.9">
                     <b style="color:var(--oa-ink)">跨设备同步</b>：数据存在 Supabase 云端的 <code>oa_state</code> 表里，手机、电脑、平板打开同一个站点看到的是同一份内容。<br>
@@ -14003,7 +14076,7 @@ create policy oa_state_write on public.oa_state for all using (true) with check 
                     <td>${oaGradeDuty(x[0]) || '—'}</td>
                 </tr>`;
             }).join('');
-            return `<div class="oa-sheet-head"><h3>职级说明</h3><span>共 27 级 · 点击 × 或按 Esc 关闭</span><button class="oa-sheet-close" type="button" data-sheet-close>×</button></div>
+            return `<div class="oa-sheet-head"><h3>职级说明</h3><span>共 ${GRADE_LIST.length} 级 · 点击 × 或按 Esc 关闭</span><button class="oa-sheet-close" type="button" data-sheet-close>×</button></div>
                 <div class="oa-gt-box">
                     <div class="oa-gt-wrap">
                         <table class="oa-gt">
@@ -14988,11 +15061,12 @@ create policy oa_state_write on public.oa_state for all using (true) with check 
             }
             if (kind === 'ai') {
                 if (!(staff && staff.isAdmin)) return;
-                const key = g('dskey');
+                const key = String(g('dskey') || '').trim();
                 if (!key) { oaToast('未填写新 Key，已保留原配置'); return; }
                 if (key.length < 12) { oaToast('Key 看起来不完整，请重新复制'); return; }
+                if (!/^sk-/.test(key)) { oaToast('DeepSeek Key 以 sk- 开头，请确认没粘错'); return; }
                 try { localStorage.setItem(DEEPSEEK_KEY_LS, key); } catch (e) {}
-                DEEPSEEK_API_KEY = key;
+                DEEPSEEK_API_KEY = deepseekBuiltin();
                 OA.adminTab = 'system'; setOaView('admin');
                 oaToast('DeepSeek Key 已保存');
                 return;
@@ -15674,16 +15748,25 @@ create policy oa_state_write on public.oa_state for all using (true) with check 
 
         document.addEventListener('click', e => {
             if (e.target.closest('#admAiClear')) {
-                try { localStorage.removeItem(DEEPSEEK_KEY_LS); } catch (err) {}
+                try { localStorage.setItem(DEEPSEEK_KEY_LS, 'off'); } catch (err) {}
                 DEEPSEEK_API_KEY = '';
                 OA.adminTab = 'system'; setOaView('admin');
-                oaToast('DeepSeek Key 已清除，小棉切回本地话术');
+                oaToast('已关闭云端 AI，小棉改用本地话术（点「用内置 Key」可恢复）');
+                return;
+            }
+            if (e.target.closest('#admAiBuiltin')) {
+                try { localStorage.removeItem(DEEPSEEK_KEY_LS); } catch (err) {}
+                DEEPSEEK_API_KEY = deepseekBuiltin();
+                OA.adminTab = 'system'; setOaView('admin');
+                oaToast(deepseekBuiltin() ? '已切回内置 Key' : '没有内置 Key，请在下面填一个');
                 return;
             }
             if (e.target.closest('#admAiTest')) {
-                if (!deepseekKey()) { oaToast('请先保存 DeepSeek Key'); return; }
-                oaToast('正在测试 DeepSeek…');
+                if (!deepseekKey()) { oaToast('当前没有可用 Key（已关闭云端 AI）'); return; }
+                const src = deepseekKeySource();
+                oaToast('正在测试 DeepSeek…（' + (src === 'builtin' ? '内置 Key' : '你填的 Key') + '）');
                 deepseekChat([{ role: 'user', content: '只回复两个字：成功' }]).then(r => {
+                    if (window.__oaAiFallback) { window.__oaAiFallback = false; oaToast('你填的 Key 没通过（无效/欠费），已自动改用内置 Key'); return; }
                     oaToast(r ? 'DeepSeek 连接成功：' + r : 'DeepSeek 返回为空');
                 }).catch(err => oaToast('DeepSeek 连接失败：' + ((err && err.message) || '网络异常')));
                 return;
