@@ -7451,10 +7451,10 @@
         const GRADE_LIST = (() => {
             const out = [];
             const push = (pre, n) => { for (let i = n; i >= 1; i--) out.push(pre + i); };
-            push('G', 10); push('M', 10); push('L', 7); push('P', 5); push('S', 5);
+            push('M', 10); push('L', 7); push('P', 5); push('S', 5);
             return out;
         })();
-        const gradeRank = g => { const m = String(g || '').toUpperCase().match(/^([GMLPS])(\d+)$/); return m ? { p: m[1], n: Number(m[2]) } : null; };
+        const gradeRank = g => { const m = String(g || '').toUpperCase().match(/^([MLPS])(\d+)$/); return m ? { p: m[1], n: Number(m[2]) } : null; };
         function canApproveNow(acc) {
             const a = acc || staff;
             if (!a) return false;
@@ -7488,31 +7488,71 @@
         function oaCreateToken() {
             try { return localStorage.getItem(OA_CREATE_TOKEN_LS) || ''; } catch (e) { return ''; }
         }
+        /* 口令归一：去零宽字符、把各种「看起来像减号」的字符换成 -、去空白、转大写。
+           用户从文档里复制口令时，中文字体下常混进 U+2010~U+2015 或全角减号，
+           肉眼一模一样但对不上；归一后再比对能救回来。 */
+        function oaNormToken(t) {
+            return String(t || '')
+                .replace(/[\u200b-\u200d\ufeff]/g, '')
+                .replace(/[\u2010-\u2015\uff0d\u2212]/g, '-')
+                .replace(/\s+/g, '')
+                .toUpperCase();
+        }
+        /* 逃生舱：口令彻底对不上时，直接把这条账号生成一段可粘贴的 SQL。
+           crypt/gen_salt 在远端算，密码不会以明文留在脚本里。 */
+        function oaAccountInsertSql(rec) {
+            const q = v => "'" + String(v == null ? '' : v).replace(/'/g, "''") + "'";
+            const arr = a => (Array.isArray(a) && a.length)
+                ? 'array[' + a.map(q).join(',') + ']'
+                : "'{}'::text[]";
+            const depts = Array.isArray(rec.depts) && rec.depts.length ? rec.depts : (rec.dept ? [rec.dept] : []);
+            return 'insert into public.employees '
+                + '(emp_no, name, en_name, grade, dept, titles, bio, pinned, status, uname, depts, "ver", is_admin, can_edit, pwd_hash) values ('
+                + [q(String(rec.emp_no || '').toUpperCase()), q(rec.name), q(rec.en || ''), q(rec.grade || ''),
+                   q(rec.dept || ''), arr(rec.titles), q(rec.bio || ''), q(''), q('offline'),
+                   q(rec.uname || ''), arr(depts), q('new'), 'false', 'false',
+                   "crypt(" + q(rec.pwd) + ", gen_salt('bf'))"].join(', ')
+                + ') on conflict (emp_no) do update set '
+                + 'name = excluded.name, en_name = excluded.en_name, grade = excluded.grade, dept = excluded.dept, '
+                + 'titles = excluded.titles, bio = excluded.bio, uname = excluded.uname, depts = excluded.depts, '
+                + 'pwd_hash = excluded.pwd_hash;';
+        }
         async function oaPushAccountToCloud(rec) {
-            let token = oaCreateToken();
-            if (!token) {
-                const t = window.prompt('首次建号需要管理员口令（见 supabase-oa-accounts.sql 里的 create_token，默认 SC-2030-CREATE）', '');
-                if (t === null) return;
-                token = String(t).trim();
-                if (!token) return;
-                try { localStorage.setItem(OA_CREATE_TOKEN_LS, token); } catch (e) {}
-            }
             const c = await oaClient();
             if (!c) { oaToast('云端没连上，账号只存了本机'); return; }
-            try {
-                const { data, error } = await c.rpc('oa_admin_create_account', {
-                    p_token: token,
-                    p_emp_no: rec.emp_no,
-                    p_name: rec.name,
-                    p_pwd: rec.pwd,
-                    p_en_name: rec.en || '',
-                    p_grade: rec.grade || '',
-                    p_dept: rec.dept || '',
-                    p_titles: rec.titles || [],
-                    p_bio: rec.bio || '',
-                    p_uname: rec.uname || '',
-                    p_depts: rec.depts || []
-                });
+            const argsOf = tok => ({
+                p_token: tok, p_emp_no: rec.emp_no, p_name: rec.name, p_pwd: rec.pwd,
+                p_en_name: rec.en || '', p_grade: rec.grade || '', p_dept: rec.dept || '',
+                p_titles: rec.titles || [], p_bio: rec.bio || '',
+                p_uname: rec.uname || '', p_depts: rec.depts || []
+            });
+            let last = '';
+            for (let attempt = 1; attempt <= 3; attempt++) {
+                let input = oaCreateToken();
+                if (!input || attempt > 1) {
+                    const t = window.prompt(attempt === 1
+                        ? '首次建号需要管理员口令（默认 SC-2030-CREATE）。\n如果提示口令不对，去 Supabase → SQL Editor 执行这一句，就能看到数据库里真正存的口令：\nselect v from public.oa_admin_config where k = ' + "'create_token'" + ';'
+                        : '口令还是不对（第 ' + attempt + ' 次）。\n上面那句 SQL 查到的就是一串文本，原样粘进来即可（大小写、连字符都不用管）：',
+                        attempt === 1 ? 'SC-2030-CREATE' : '');
+                    if (t === null) { oaToast('已取消，账号只存了本机'); return; }
+                    input = String(t);
+                }
+                const trimmed = input.trim();
+                if (!trimmed) { oaToast('口令是空的，账号只存了本机'); return; }
+                const norm = oaNormToken(trimmed);
+                const variants = norm === trimmed ? [trimmed] : [norm, trimmed];
+
+                let data = null, error = null;
+                for (const tok of variants) {
+                    try {
+                        const r = await c.rpc('oa_admin_create_account', argsOf(tok));
+                        data = r.data; error = r.error;
+                    } catch (e) {
+                        error = { message: String((e && e.message) || e) };
+                    }
+                    if (error || data === 'ok' || data !== 'BAD_TOKEN') break;
+                }
+
                 if (error) {
                     const m = String(error.message || '');
                     if (/could not find|does not exist|PGRST202/i.test(m)) {
@@ -7522,18 +7562,31 @@
                     }
                     return;
                 }
-                if (data === 'ok') oaToast('已同步到云端，亲友现在可以登录了 ✓');
-                else if (data === 'BAD_TOKEN') {
+                if (data === 'ok') {
+                    try { localStorage.setItem(OA_CREATE_TOKEN_LS, norm); } catch (e) {}
+                    oaToast('已同步到云端，亲友现在可以登录了 ✓');
+                    return;
+                }
+                if (data === 'BAD_TOKEN') {
+                    last = 'BAD_TOKEN';
                     try { localStorage.removeItem(OA_CREATE_TOKEN_LS); } catch (e) {}
-                    oaToast('管理员口令不对，账号只存了本机');
-                } else if (data === 'PWD_SHORT') oaToast('密码至少 4 位，账号只存了本机');
-                else if (data === 'MISSING') oaToast('工号、姓名、密码不能为空');
-                else oaToast('云端建号返回：' + data);
-            } catch (e) {
-                oaToast('云端建号异常：' + String((e && e.message) || e));
+                    continue;
+                }
+                if (data === 'PWD_SHORT') { oaToast('密码至少 4 位，账号只存了本机'); return; }
+                if (data === 'MISSING') { oaToast('工号、姓名、密码不能为空'); return; }
+                oaToast('云端建号返回：' + data);
+                return;
             }
+            /* 三次都对不上 —— 别再让人猜口令了，直接把建号 SQL 塞进剪贴板 */
+            const sql = oaAccountInsertSql(rec);
+            try { console.warn('[OA] 云端建号被拒（' + last + '）。可直接粘贴到 Supabase SQL Editor：\n' + sql); } catch (e) {}
+            let copied = false;
+            try { if (navigator.clipboard) { await navigator.clipboard.writeText(sql); copied = true; } } catch (e) {}
+            oaToast(copied
+                ? '口令三次都不对，账号只存了本机。已把「建号 SQL」复制到剪贴板，去 Supabase → SQL Editor 粘贴执行即可同步到云端'
+                : '口令三次都不对，账号只存了本机。按 F12 打开控制台，复制那条 insert 语句到 Supabase → SQL Editor 执行即可');
         }
-
+        window.oaAccountInsertSql = oaAccountInsertSql;
         async function staffLogin(no, pwd) {
             const emp = (no || '').trim().toUpperCase();
             let remoteError = null;
@@ -8813,8 +8866,6 @@
         /* 职级表：[职级, 对应职称] 的数组。必须是数组——oaGradeName() 与档案导出都用 .filter(x => x[0] === g)
            查找。此前误写成对象字面量，导致 oaGradeName() 抛 TypeError、职级说明弹层整个打不开。 */
         const GRADE_TABLE = [
-            ['G1', '基层管理'], ['G2', '高级基层管理'], ['G3', '经理'], ['G4', '高级经理'], ['G5', '部门分管负责人'],
-            ['G6', '部门副总经理'], ['G7', '董事长 / 总裁'], ['G8', '总经理'], ['G9', '区域总裁 / 事业部总裁'], ['G10', '董事长'],
             ['M1', '主管'], ['M2', '高级主管'], ['M3', '经理'], ['M4', '高级经理'], ['M5', '总监'],
             ['M6', '高级总监'], ['M7', '助理副总裁'], ['M8', '副总裁 / 高级副总裁'], ['M9', '执行副总裁 / 区域总裁'],
             ['M10', '总裁 / 集团执行总裁'],
@@ -8842,9 +8893,9 @@
             return r ? r[1] : '';
         }
         function oaGradeWeight(g) {
-            const m = String(g || '').toUpperCase().match(/^([GMLPS])(\d+)$/);
+            const m = String(g || '').toUpperCase().match(/^([MLPS])(\d+)$/);
             if (!m) return 0;
-            return ({ G: 6000, M: 5000, P: 4000, L: 3000, S: 1000 }[m[1]] || 0) + Number(m[2]);
+            return ({ M: 5000, P: 4000, L: 3000, S: 1000 }[m[1]] || 0) + Number(m[2]);
         }
         function oaPeople() {
             /* 新版里「只作留档」的停用账号不进通讯录（李眷宸的留档账号已按作者意见整条删除） */
@@ -8860,9 +8911,8 @@
                 .sort((a, b) => oaGradeWeight(b.grade) - oaGradeWeight(a.grade) || String(a.name).localeCompare(String(b.name), 'zh'));
         }
         function oaDeptApproverGrade(a) {
-            const m = String((a && a.grade) || '').toUpperCase().match(/^([GMLPS])(\d+)$/);
+            const m = String((a && a.grade) || '').toUpperCase().match(/^([MLPS])(\d+)$/);
             if (!m) return false;
-            if (m[1] === 'G') return Number(m[2]) >= 3;
             if (m[1] === 'M') return true;
             if (m[1] === 'L') return Number(m[2]) >= 7;
             if (m[1] === 'P') return Number(m[2]) >= 3;
@@ -11534,8 +11584,8 @@
         }
         function oaAccCanApprove(a) {
             const g = String((a && a.grade) || '').toUpperCase();
-            const ps = /^([PSG])(\d+)$/.exec(g);
-            return g.charAt(0) === 'M' || g === 'L7' || g === 'G7' || g === 'G10' || !!(ps && Number(ps[2]) >= 4);
+            const ps = /^([PS])(\d+)$/.exec(g);
+            return g.charAt(0) === 'M' || g === 'L7' || !!(ps && Number(ps[2]) >= 4);
         }
         function oaFmtAmount(v) {
             if (v === undefined || v === null || String(v).trim() === '') return '—';
