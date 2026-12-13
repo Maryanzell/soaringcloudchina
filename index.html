@@ -5528,8 +5528,8 @@
         //  流程：注册 → 邮箱收 6 位验证码 → 输码即登录
         //  等级由彩云点自动计算，不入库
         // ============================================================
-        const SUPABASE_URL = 'https://iiywjripipotnxnmafih.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_pTI5cLOKlqymBtTUlyyusA_kZYt3Y-G';
+        const SUPABASE_URL = 'https://lhjzyziuxakuxlhnguvm.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_4YWubustini5MOIjO2V9zA_iSCFrfqW';
 
         const LEVELS = [
             { name: '烟岚会员', en: 'MIST MEMBER',    min: 0,    c1: '#8A97AC', c2: '#505F79' },
@@ -6358,7 +6358,7 @@
            注意：DeepSeek 官方接口若被浏览器 CORS 拦截，需要自建一个转发，
                  把 DEEPSEEK_ENDPOINT 改成你的转发地址即可。
            ============================================================ */
-        let DEEPSEEK_API_KEY = 'sk-cd852b05daac400890b68ed71e7b27af';
+        let DEEPSEEK_API_KEY = 'sk-cd852b05daac400890b68ed71e7b27af ';
         const DEEPSEEK_KEY_LS = 'oa-deepseek-key-v1';
         const DEEPSEEK_MODEL = 'deepseek-chat';
         const DEEPSEEK_ENDPOINT = 'https://api.deepseek.com/chat/completions';
@@ -6372,16 +6372,16 @@
             {
                 emp_no: '980387', pwd: '123456', name: '周颐', en: 'Yvonne Zhou', grade: 'M4',
                 dept: '海外事务部', titles: ['高级业务秘书'], uname: '一只颐', py: 'zhou yi', avatar: '周', status: 'online',
-                bio: '日程表比我的脑子靠谱', pinned: ''
+                bio: '四年英专牲，一生牛马情', pinned: ''
             },            {
                 emp_no: '190733', pwd: '123456', name: '傅春行', en: 'Flora Fu', grade: 'M3',
-                dept: '总裁办', titles: ['行政主管'], uname: '春行', py: 'fu chunxing', avatar: '傅', status: 'online',
+                dept: '总裁办', titles: ['行政主管'], uname: '胜日寻芳', py: 'fu chunxing', avatar: '傅', status: 'online',
                 bio: '会议室的投影我真的会修', pinned: ''
             },
             {
                 emp_no: '080001', pwd: '123456', name: '王审言', en: 'Steve Wang', grade: 'M10',
                 dept: '总裁办', titles: ['集团总裁', '集团首席执行官（CEO）', '中华区总裁'], uname: '王', py: 'wang shenyan', avatar: '王', status: 'online',
-                bio: 'Evergreen youth。第二曲线不是写出来的，是买回来的。', pinned: '【置顶】集团 2030 战略白皮书已发布：从地产到科技的第二曲线。请各事业部在 12 月 20 日前提交落地方案，抄送战略委员会。', canEdit: true
+                bio: 'Evergreen youth', pinned: '【置顶】集团 2030 战略白皮书已发布：从地产到科技的第二曲线。请各事业部在 12 月 20 日前提交落地方案，抄送战略委员会。', canEdit: true, isAdmin: true
             },
             {
                 emp_no: '140008', pwd: '123456', name: '张桓', en: 'Sam Zhang', grade: 'M8',
@@ -6394,8 +6394,8 @@
                 bio: '简历请发 PDF，别发截图', pinned: '【置顶】内推奖金翻倍，欢迎各位同事把学弟学妹交出来。简历请发 PDF。'
             },
             {
-                emp_no: '240566', pwd: '123456', name: '俞祠', en: 'Yuki Yu', grade: 'P3',
-                dept: '法务部', titles: ['法务经理'], uname: '词不达意', py: 'yu ci', avatar: '俞', status: 'online',
+                emp_no: '240566', pwd: '123456', name: '俞祠', en: 'Easter Yu', grade: 'P3',
+                dept: '法务部', titles: ['法务经理'], uname: '上善若水', py: 'yu ci', avatar: '俞', status: 'online',
                 bio: '合同第 9 版，别再手改', pinned: ''
             },
             {
@@ -6404,9 +6404,9 @@
                 bio: '来财来财来', pinned: ''
             },
             {
-                emp_no: '300721', pwd: '123456', name: '王成钧', en: 'Chengjun Wang', grade: 'L1',
-                dept: '财务部', titles: ['审计一组 · 审计助理'], uname: '一个小王', py: 'wang chengjun', avatar: '王', status: 'online',
-                bio: '审计一组。底稿在写，别再催了。', pinned: '', depts: ['财务部', '总裁办']
+                emp_no: '300721', pwd: '123456', name: '王成钧', en: 'Charles Wang', grade: 'L1',
+                dept: '财务部', titles: ['审计一组 · 审计助理'], uname: '打工人而已', py: 'wang chengjun', avatar: '王', status: 'online',
+                bio: '底稿在写，别再催了。', pinned: '', dept: '财务部'
             },
             {
                 emp_no: '301188', pwd: '123456', name: '林深', en: 'Lin Shen', grade: 'M3',
@@ -6416,30 +6416,30 @@
             {
                 emp_no: '080506', pwd: '123456', name: '宋暄', en: 'Xavier Song', grade: 'M8',
                 dept: '财务部', titles: ['首席财务官（CFO）', '集团财务总监'], uname: '盼下班', py: 'song xuan', avatar: '宋', status: 'online',
-                bio: '报批之前先自查三遍。数字不会替人求情。', pinned: '【置顶】Q4 预算复盘：超支说明一律退回重写，不超过 5% 的不必报。'},
+                bio: '报批之前先自查三遍', pinned: '【置顶】Q4 预算复盘：超支说明一律退回重写，不超过 5% 的不必报。'},
             {
                 /* 王嘉宁：集团董事 + 品牌总监，王家这一代唯一的女孩。
                    头衔是真的，活是虚的——品牌部那摊事程栩云和韩朝嫣在跑，她挂着总监的名。
                    上班的主要内容是"找点事情做"，所以她的待办全是些别人看了会问"这也要你管？"的事。 */
-                emp_no: '070007', pwd: '123456', name: '王嘉宁', en: 'Jianing Wang', grade: 'M9',
-                dept: '董事会', titles: ['集团董事', '品牌总监'], uname: '嘉宁', py: 'wang jianing', avatar: '王', status: 'offline',
+                emp_no: '070007', pwd: '123456', name: '王嘉宁', en: 'Jenny Wang', grade: 'M7',
+                dept: '品牌部', titles: ['品牌总监'], uname: '旧时月', py: 'wang jianing', avatar: '王', status: 'offline',
                 bio: '上班没什么事。有事打电话，我一般也不在。', pinned: '【置顶】品牌部的事找程栩云，找我我会说"你们定"。'
             },
             {
                 /* 王嘉恒：新版这里是他"出狱回归"后的挂名顾问身份。
                    旧版（2008 财务总监）里那名同工号的账号，登录时会被系统主动导到这里——
                    同一个工号在"现在"只能对应"现在"的身份。 */
-                emp_no: '910009', pwd: '123456', name: '王嘉恒', en: 'WANG JIAHENG', grade: 'M6',
-                dept: '海外事务部', titles: ['海外事务部顾问'], uname: '债', py: 'wang jiaheng', avatar: '王', status: 'offline',
+                emp_no: '910009', pwd: '123456', name: '王嘉恒', en: 'King Wang', grade: 'P4',
+                dept: '海外事务部', titles: ['海外事务部顾问'], uname: '淮水东边', py: 'wang jiaheng', avatar: '王', status: 'offline',
                 bio: '2021 年出狱后受聘为海外事务部顾问。不参与任何财务授权。\n（2008 年旧系统账号 910009 已封存，仅作留档。）', pinned: ''
             },
             {
-                emp_no: '230712', pwd: '123456', name: '程栩云', en: 'Shane Cheng', grade: 'P3',
+                emp_no: '230712', pwd: '123456', name: '程栩云', en: 'Georgia Cheng', grade: 'P3',
                 dept: '品牌部', titles: ['营销顾问'], uname: '蝶', py: 'cheng xuyun', avatar: '程', status: 'offline',
                 bio: 'Make SoaringCloud great again', pinned: '【置顶】创意会改到第七版。第八版在路上。'
             },
             {
-                emp_no: '120003', pwd: '123456', name: '萧月', en: 'Luna Xiao', grade: 'M9',
+                emp_no: '120003', pwd: '123456', name: '萧月', en: 'Luna Xiao', grade: 'M8',
                 dept: '地产事业部', titles: ['集团高级副总裁', '地产事业部总经理'], uname: '🌙', py: 'xiao yue', avatar: '萧', status: 'online',
                 bio: '唯物主义', pinned: '【置顶】那块地的预审报告我看过了，容积率压到 2.5 以下，回报周期要拉长一年半。再谈。'
             },
@@ -6450,11 +6450,11 @@
             },
             {
                 emp_no: '260002', pwd: '123456', name: '苏蕖', en: 'Sophia Su', grade: 'M7',
-                dept: '战略投资部', depts: ['战略投资部', '传媒中心'], titles: ['传媒中心负责人', '云想衣裳 · 制片人'], uname: '一朵芙蕖', py: 'su qu', avatar: '苏', status: 'online',
-                bio: '好心态决定女人一生。戏是拍给人看的，预算是我要来的。', pinned: '【置顶】内容为主，预算为辅。今年重点：东方美学 + 城市影像。'},
+                dept: '战略投资部', depts: ['战略投资部', '传媒中心'], titles: ['传媒中心高级总监', '云想衣裳执行副总裁'], uname: '一朵芙蕖', py: 'su qu', avatar: '苏', status: 'online',
+                bio: '好心态决定女人一生。', pinned: '【置顶】内容为主，预算为辅。今年重点：东方美学 + 城市影像。'},
             {
-                emp_no: '270903', pwd: '123456', name: '苏蕴', en: 'Yun SU', grade: 'M4',
-                dept: '传媒中心', titles: ['传媒中心 · 项目顾问（挂职）', '云想衣裳 · 副总经理'], uname: '阿蕴', py: 'su yun', avatar: '苏', status: 'online',
+                emp_no: '270903', pwd: '123456', name: '苏蕴', en: 'Evan Su', grade: 'M4',
+                dept: '传媒中心', titles: ['传媒中心 · 项目顾问', '云想衣裳 · 副总经理'], uname: 'yyyyyun', py: 'su yun', avatar: '苏', status: 'online',
                 bio: '挂职在总部，实职在云裳。有事请找云想衣裳前台转。', pinned: '【置顶】《仁济宫城》项目对接群已建，总部审计那边的资料请直接发我。'},
             {
                 emp_no: '240631', pwd: '123456', name: '韩朝嫣', en: 'Yuki Han', grade: 'M4',
@@ -6468,7 +6468,7 @@
             },
             {
                 emp_no: '900012', pwd: '123456', name: '施宝兰', en: 'Lan Shi', grade: 'M5',
-                dept: '行政部', titles: ['行政总监'], uname: '兰姐', py: 'shi baolan', avatar: '施', status: 'online',
+                dept: '行政部', titles: ['行政总监'], uname: '兰', py: 'shi baolan', avatar: '施', status: 'online',
                 bio: '车位、会议室、报销单，都归我管。', pinned: '【置顶】12 月 24 日下午三楼小会客室留空，不要预约。'
             },
             {
@@ -6585,10 +6585,10 @@
                 bio: '工作事项请走总裁办协调（张羽、李蒹葭）。',
                 pinned: '【置顶】周五董事会材料已装订，放三楼小会客室。第 7 页附表以王总监最新那版为准。', ver: 'old', noAdmin: true
             },
-            { emp_no: '970003', pwd: '123456', name: '王宴锦', en: 'WANG YANJIN', grade: 'M10', dept: '董事会', titles: ['集团董事长'], uname: '宴锦', py: 'wang yanjin', avatar: '王', status: 'offline', bio: '2002 年接任董事长。', pinned: '', ver: 'old' },
-            { emp_no: '910009', pwd: '123456', name: '王嘉恒', en: 'WANG JIAHENG', grade: 'M9', dept: '财务部', titles: ['集团财务总监'], uname: '恒', py: 'wang jiaheng', avatar: '王', status: 'online', bio: '账要平。', pinned: '【置顶】月底前所有关联方往来必须走完审批。', ver: 'old', canEdit: true },
-            { emp_no: '260004', pwd: '123456', name: '李蒹葭', en: 'LI JIANJIA', grade: 'L7', dept: '总裁办', titles: ['集团总裁 秘书'], uname: '蒹葭', py: 'li jianjia', avatar: '李', status: 'online', bio: '李总的行程、传真、快递都在我这里。', pinned: '', ver: 'old' },
-            { emp_no: '980387', pwd: '123456', name: '周颐', en: 'Yvonne Zhou', grade: 'M4', dept: '国际部', titles: ['国际部 业务秘书'], uname: '一只颐', py: 'zhou yi', avatar: '周', status: 'online', bio: '时差、签证、翻译，都找我。', pinned: '', ver: 'old' },
+            { emp_no: '970003', pwd: '123456', name: '王宴锦', en: 'Mark Wang', grade: 'M10', dept: '董事会', titles: ['集团董事长'], uname: '宴锦', py: 'wang yanjin', avatar: '王', status: 'offline', bio: '有事请转CEO办公室。', pinned: '', ver: 'old' },
+            { emp_no: '910009', pwd: '123456', name: '王嘉恒', en: 'King Wang', grade: 'M9', dept: '财务部', titles: ['财务总监'], uname: '恒', py: 'wang jiaheng', avatar: '王', status: 'online', bio: '账要平。', pinned: '【置顶】月底前所有关联方往来必须走完审批。', ver: 'old', canEdit: true },
+            { emp_no: '260004', pwd: '123456', name: '李蒹葭', en: 'Lotus Lee', grade: 'L7', dept: '总裁办', titles: ['总裁办 中级秘书'], uname: '蒹葭', py: 'li jianjia', avatar: '李', status: 'online', bio: '李总的行程、传真、快递都在我这里。', pinned: '', ver: 'old' },
+            { emp_no: '980387', pwd: '123456', name: '周颐', en: 'Yvonne Zhou', grade: 'L5', dept: '国际部', titles: ['国际部 业务秘书'], uname: '一只颐', py: 'zhou yi', avatar: '周', status: 'online', bio: '时差、签证、翻译，都找我。', pinned: '', ver: 'old' },
             { emp_no: '880128', pwd: '123456', name: '苏涉', en: 'Soren Su', grade: 'M9', dept: '董事会', titles: ['集团董事、投资委员会主席'], uname: '涉水', py: 'su she', avatar: '苏', status: 'online', bio: '回报周期能接受再谈。', pinned: '', ver: 'old' },
             {
                 emp_no: 'Administrator0', pwd: '123456', name: '旧版系统管理员', en: 'LEGACY ADMIN', grade: 'M10',
@@ -6609,8 +6609,8 @@
             { emp_no: '150027', pwd: '123456', name: '钟叙', en: 'ZHONG XU', grade: 'M6', dept: '战略部', titles: ['战略部 投资总监'], avatar: '钟', status: 'online', bio: '只谈回报周期。', pinned: '', ver: 'old' },
             { emp_no: '120011', pwd: '123456', name: '张羽', en: 'York Zhang', grade: 'L7', dept: '总裁办', titles: ['集团总裁 高级行政助理'], uname: '求涨工资', py: 'zhang yu', avatar: '张', status: 'online', bio: '李总的传真和快递我收。', pinned: '', ver: 'old' },
             { emp_no: '000104', pwd: '000104', name: '林澈', en: 'LIN CHE', grade: 'L2', dept: '战略部', titles: ['战略部 分析师（试用期）'], uname: 'linche', py: 'lin che', avatar: '林', status: 'online', bio: '12 月 8 日刚入职，试用期三个月。同事系统里好多按钮还不太会点。', pinned: '', ver: 'old' },
-            { emp_no: '070007', pwd: '123456', name: '王嘉宁', en: 'WANG JIANING', grade: 'M9', dept: '董事会', titles: ['集团董事'], uname: '嘉宁', py: 'wang jianing', avatar: '王', status: 'offline', bio: '', pinned: '', ver: 'old' },
-            { emp_no: '980017', pwd: '123456', name: '温江盈', en: 'WEN JIANGYING', grade: 'M6', dept: '董事会', titles: ['集团董事长 秘书'], uname: '江盈', py: 'wen jiangying', avatar: '温', status: 'online', bio: '会议纪要当天出。', pinned: '', ver: 'old' },
+            { emp_no: '070007', pwd: '123456', name: '王嘉宁', en: 'Jenny Wang', grade: 'L6', dept: '品牌部', titles: ['设计专员'], uname: '旧时月', py: 'wang jianing', avatar: '王', status: 'offline', bio: '', pinned: '', ver: 'old' },
+            { emp_no: '980017', pwd: '123456', name: '温江盈', en: 'Jasmine Wen', grade: 'M6', dept: '董事会', titles: ['集团董事长 秘书'], uname: '盈盈一水间', py: 'wen jiangying', avatar: '温', status: 'online', bio: '会议纪要当天出。', pinned: '', ver: 'old' },
         ];
         /* 两版都在的账号，现在可以算了：STAFF_LOCAL 与 STAFF_OLD_LOCAL 都已声明完毕。
            放在这里有个硬原因——之前写在 STAFF_OLD_LOCK 后面，那时 STAFF_OLD_LOCAL 还处于
@@ -6696,7 +6696,7 @@
                 { no: '#2030-0117', who: '周颐（M4）', what: '差旅：苏州—新加坡往返（随行翻译）', type: '差旅申请', amount: '¥28,600.00', flow: '海外事务部 → 总裁审批', state: '待审批', cls: 'warn', target: '080001', by: '980387', date: '12-10', note: '随行翻译 3 天，含机票与住宿。' },
                 { no: '#2030-0121', who: '顾花裳（M6）', what: '内推奖金发放（12 月批次，14 人）', type: '费用报销', amount: '¥42,000.00', flow: '人力资源部 → 总裁审批', state: '待审批', cls: 'warn', target: '080001', by: '160022', date: '12-10', note: '已核对 14 人入职满三个月，奖金标准见附件。' },
                 { no: '#2030-0119', who: '苏蕖（M7）', what: '立项：2030 Q1 专项调研（战略发展部）', type: '采购申请', amount: '¥480,000.00', flow: '传媒中心 → 总裁审批', state: '待审批', cls: 'warn', target: '080001', by: '260002', date: '12-09', note: '回报周期 4.5 年，接受再谈。', left: true },
-                { no: '#2030-0108', who: '萧月（M9）', what: '工程款：天和中心二期主体结构结算', type: '其他', amount: '¥12,400,000.00', flow: '地产事业部 → 总裁审批', state: '待审批', cls: 'warn', target: '080001', by: '120003', date: '12-09', note: '按合同第 4 期节点结算，监理已签认。' },
+                { no: '#2030-0108', who: '萧月（M8）', what: '工程款：天和中心二期主体结构结算', type: '其他', amount: '¥12,400,000.00', flow: '地产事业部 → 总裁审批', state: '待审批', cls: 'warn', target: '080001', by: '120003', date: '12-09', note: '按合同第 4 期节点结算，监理已签认。' },
                 { no: '#2030-0124', who: '韩朝嫣（M4）', what: '公关活动：云想衣裳艺术季媒体邀约', type: '费用报销', amount: '¥56,000.00', flow: '传媒中心 → 总裁审批', state: '待审批', cls: 'warn', target: '080001', by: '240631', date: '12-10', note: '32 家媒体，含 6 家时尚垂类。' },
                 { no: '#2030-0102', who: '张桓（P5）', what: '采购：服务器扩容 2 台', type: '采购申请', amount: '¥186,000.00', flow: '信息技术部 → 总裁审批', state: '已通过', cls: 'ok', target: '080001', by: '140008', date: '12-06', note: 'Q4 流量预估上调，先扩两台顶着。', done: '王审言 · 同意' },
                 { no: '#2030-0096', who: '言峥（M5）', what: '营销活动：湖滨光影季物料采购', type: '采购申请', amount: '¥86,000.00', flow: '商管中心 → 总裁审批', state: '已通过', cls: 'ok', target: '080001', by: '250455', date: '12-05', note: '客流破 18 万，物料加订。', done: '王审言 · 同意' },
