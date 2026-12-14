@@ -879,7 +879,7 @@
         .st-demo { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: #F4F7FB; font-size: 11.5px; line-height: 1.9; color: #7C8CA1; letter-spacing: .2px; }
         .st-demo b { color: #2E5A8C; font-weight: 600; }
         .st-foot { margin-top: 22px; text-align: center; font-size: 10.5px; color: rgba(255, 255, 255, .82); letter-spacing: 1px; line-height: 1.9; text-shadow: 0 1px 6px rgba(6, 16, 28, .55); }
-        .st-back { position: absolute; top: 22px; left: 24px; color: rgba(255, 255, 255, .72); font-size: 12.5px; letter-spacing: 1px; text-decoration: none; }
+        .st-back { position: absolute; top: 22px; left: 24px; z-index: 6; color: rgba(255, 255, 255, .72); font-size: 12.5px; letter-spacing: 1px; text-decoration: none; }
         .st-back:hover { color: #fff; }
 
         /* ---------- 集团内网 ---------- */
@@ -2322,6 +2322,10 @@
     body.oa-legacy .oa-old-feed { margin: 0; padding: 0; list-style: none; }
     body.oa-legacy .oa-old-feed li { padding: 5px 0; border-bottom: 1px dotted #C9D8E8; font: 12px "SimSun", "宋体", serif; color: #123; line-height: 1.7; }
     body.oa-legacy .oa-old-feed time { color: #777; margin-right: 6px; }
+    body.oa-legacy .oa-old-feed-people { padding: 8px 10px; font: 12px/2 "SimSun", "宋体", serif; color: #123; }
+    body.oa-legacy .oa-old-feed-name { color: #C08A00; text-decoration: underline; cursor: pointer; font-weight: bold; }
+    body.oa-legacy .oa-old-feed-name:hover { color: #9A6E00; }
+    body.oa-legacy .oa-old-feed-n { font-style: normal; color: #666; margin: 0 8px 0 1px; }
 
     /* 旧版通讯录：一个部门一张表，可收起 */
     body.oa-legacy .oa-old-contacts-head { margin: 0 0 6px; }
@@ -8502,19 +8506,20 @@
                     '<span class="oa-old-dept-caret">' + (closed ? '＋' : '－') + '</span><span class="oa-old-dept-prefix">' + g.prefix + '</span><b>' + esc2(g.name) + '</b><span class="oa-old-dept-count">' + arr.length + ' 人</span></button>' +
                     '<div class="oa-old-dept-body"' + (closed ? ' hidden' : '') + '>' + table + '</div></div>';
             });
-            const chatRows = (OA.chats || []).filter(c => !Array.isArray(c.memberNos) || !c.memberNos.length || c.memberNos.indexOf(oaMeNo()) >= 0).map(c => {
+            const oaChatMems = c => (Array.isArray(c.memberNos) && c.memberNos.length) ? c.memberNos : (Array.isArray(c.members) ? c.members : []);
+            const chatRows = (OA.chats || []).filter(c => !oaChatMems(c).length || oaChatMems(c).indexOf(oaMeNo()) >= 0).map(c => {
                 const un = Number(c.unread) || 0;
                 return ['<a data-chat="' + (OA.chats || []).indexOf(c) + '">' + (un ? '<b>● </b>' : '') + esc2(c.n) + '</a>', esc2(c.m || ''), esc2(c.on || ''), esc2(c.last || ''), esc2(c.time || ''), un ? '<b style="color:#C33">' + un + '</b>' : '—'];
             });
             /* 2008 年这套 OA 的"通讯"本来就该是群在前、人在后：先把群聊摆上来，
                再放部门树；未读的几个群单独置顶一行，点开就是聊天窗口。 */
-            const unreadGroups = (OA.chats || []).filter(c => (Number(c.unread) || 0) > 0 && (!Array.isArray(c.memberNos) || !c.memberNos.length || c.memberNos.indexOf(oaMeNo()) >= 0));
+            const unreadGroups = (OA.chats || []).filter(c => (Number(c.unread) || 0) > 0 && (!oaChatMems(c).length || oaChatMems(c).indexOf(oaMeNo()) >= 0));
             const topLine = unreadGroups.length
                 ? '<div class="oa-old-card" style="margin-bottom:8px"><div class="oa-old-title">未读消息<span class="oa-old-sub">' + unreadGroups.length + ' 个群</span></div><div class="oa-old-toolbar">' +
                 unreadGroups.map(c => '<button class="oa-old-btn" type="button" data-chat="' + (OA.chats || []).indexOf(c) + '" style="margin:0 6px 4px 0">' + esc2(c.n) + ' <b style="color:#C33">' + (Number(c.unread) || 0) + '</b></button>').join('') +
                 '</div></div>'
                 : '';
-            const meGroups = (OA.chats || []).filter(c => Array.isArray(c.memberNos) && c.memberNos.length && c.memberNos.indexOf(oaMeNo()) >= 0);
+            const meGroups = (OA.chats || []).filter(c => oaChatMems(c).length && oaChatMems(c).indexOf(oaMeNo()) >= 0);
             return topLine +
                 oaLegacyHead('我的群聊', '我加入的 ' + meGroups.length + ' 个 · 可点开聊天') + oaOldTable(['群名称', '人数', '在线', '最后一条', '时间', '未读'], chatRows) + oaLegacyFoot() +
                 '<div class="oa-old-card" style="margin-top:8px"><div class="oa-old-title">部门通讯录<span class="oa-old-sub">共 ' + people.length + ' 人 · 展开部门查看成员</span></div>' + body + '</div>';
@@ -10137,7 +10142,7 @@
                         <p>置顶优先 · 按时间从旧到新 · 共 ${list.length} 条</p></div>
                 </div>
                 <div class="oa-feed-list">${cards}</div>
-                <div class="oa-feed-others">
+                ${oaIsLegacy() ? `<div class="oa-old-card"><div class="oa-old-title">同事动态<span class="oa-old-sub">点名字看他的动态</span></div><div class="oa-old-feed-people">${(oaPeople() || []).filter(x => x.name !== name).map(x => `<a class="oa-old-feed-name" data-feed-goto="${esc2(x.name)}">${esc2(x.name)}</a><em class="oa-old-feed-n">（${oaFeedFor(x.name).length}）</em>`).join('')}</div></div>` : `<div class="oa-feed-others">
                     <div class="oa-feed-others-h"><b>看同事的动态</b><em>点名字，看他最近在忙什么</em></div>
                     <div class="oa-feed-others-grid">${(oaPeople() || []).filter(x => x.name !== name).map(x => {
                         const n = oaFeedFor(x.name).length;
@@ -10146,7 +10151,7 @@
                             <span><b>${esc2(x.name)}</b><em>${esc2((x.titles || [])[0] || x.dept || '—')}</em></span>
                             <u>${n} 条</u></button>`;
                     }).join('')}</div>
-                </div>
+                </div>`}
                 ${isMe ? '<button class="oa-feed-fab" type="button" data-sheet="newpost" title="发布动态" aria-label="发布动态">＋</button>' : ''}
             </div>`;
         }
@@ -12289,7 +12294,12 @@
                 if (OA.view === 'msg') setOaView('msg');
             }
             chatMarkSeen();
-            const msgs = c.chat || [{ me: false, t: c.last, time: c.time }];
+            let msgs = c.chat;
+            if (!msgs || !msgs.length) {
+                const lm = String(c.last || '');
+                const mm = lm.match(/^([^：:]{1,12})[：:]\s*(.*)$/);
+                msgs = [{ me: false, who: mm ? mm[1] : '', t: mm ? mm[2] : (c.last || ''), time: c.time }];
+            }
             renderChatBody(msgs, c.n, true);
             chatExpand();
         }
@@ -14577,6 +14587,8 @@ create policy oa_state_write on public.oa_state for all using (true) with check 
             };
             if (old) list[idx] = rec; else list.unshift(rec);
             saveOA();
+            /* 2026-12-14：草稿也要多端同步，不然在 A 机写一半、B 机打开就没了。 */
+            if (window.OALive) OALive.sync('mail', rec);
             closeSheet();
             OA.msgTab = 'mail';
             OA.mailTab = 'draft';
@@ -15506,6 +15518,7 @@ create policy oa_state_write on public.oa_state for all using (true) with check 
                 if (draftId) {
                     const di = list.findIndex(x => x && x.id === draftId);
                     if (di >= 0) list.splice(di, 1);
+                    if (di >= 0 && window.OALive) OALive.remove('mail', draftId);
                 }
                 const mailRec = {
                     id: 'm-' + Date.now(),
