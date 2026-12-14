@@ -6348,7 +6348,7 @@
         // 旧版是 2008 年 11 月案发前的系统，不是 2012 年。—— 全站旧版时间统一从 LEGACY_EPOCH 派生（见 oa-slice.js）
         const OA_VERSION_OLD = 'v1.7.6 (2008)';
         let OA_VERSION = OA_VERSION_NEW;
-        const OA_SEED = 'org-2030-12-14a';
+        const OA_SEED = 'org-2030-12-14b';
         const OA_SEED_OLD = 'legacy-2008-1201';
 
         /* ============================================================
@@ -7711,6 +7711,12 @@
                 if (nextNo !== prevNo) { try { sessionStorage.removeItem('oa-live-sid'); } catch (e) {} }
                 staff = s;
                 oaActivateVersion(ver);
+                /* 换人 / 首次登录：回到「未读」，清掉上一个人留在页面上的临时状态。
+                   这段以前写在 renderOA() 里，导致每次重画都跳页。 */
+                if (nextNo !== prevNo) OA.view = "unread";
+                OA.feedWho = '';
+                OA._prevView = '';
+                OA.ctSel = '';
                 if (ver === 'new' && typeof migrateApprovals === 'function') migrateApprovals();
                 /* 换人之后补一次切片：上一个人登录时注入的"别人的东西"不该跟着他走，
                    而该投给这个人的（2008 的抄送函、自己的那条待办）要补到他的旧系统里。 */
@@ -8572,20 +8578,66 @@
             const p = n => String(n).padStart(2, '0');
             return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
         }
-        function oaCalEnsure() {
-            if (!Array.isArray(OA.schedules)) {
-                OA.schedules = [
-                    { id: 'sc1', emp: '080001', date: '2030-12-10', start: '10:00', end: '11:35', title: '集团战略周会', place: '5 号会议室（智慧-直播）', color: 'blue', priority: 'normal', done: false },
-                    { id: 'sc2', emp: '080001', date: '2030-12-10', start: '15:30', end: '17:05', title: 'Q4 预算复盘', place: '东区 8-101', color: 'gold', priority: 'high', done: false },
-                    { id: 'sc3', emp: '080001', date: '2030-12-10', start: '18:00', end: '19:35', title: '长三角论坛筹备会', place: '东区体育中心 D205', color: 'green', priority: 'normal', done: false },
-                    { id: 'sc4', emp: '080001', date: '2030-12-10', start: '20:30', end: '22:00', title: '战略白皮书终稿审阅', place: '线上', color: 'blue', priority: 'low', done: false },
-                    { id: 'sc5', emp: '080506', date: '2030-12-10', start: '09:30', end: '10:30', title: '财务共享中心例会', place: '3 号会议室', color: 'gold', priority: 'normal', done: false }
-                ];            }
-            if (!OA.schedPerm || typeof OA.schedPerm !== 'object') OA.schedPerm = {};
-            if (!OA.calDate) OA.calDate = oaISO(new Date());
-            if (!OA.calView) OA.calView = 'day';
-            if (!OA.collapsed || typeof OA.collapsed !== 'object') OA.collapsed = {};
+        /* 系统里的"今天"。新版时间线在 2030 年 12 月，旧版冻结在 2008-12-01。
+           不能直接用真实日期：种子日程全在 2030，打开日历会是一片空白。 */
+        function oaWorldToday() {
+            if (oaIsLegacy()) return String((window.LEGACY_EPOCH || {}).freeze || '2008-12-01').slice(0, 10);
+            return '2030-12-10';
         }
+        window.oaWorldToday = oaWorldToday;
+
+        /* 种子日程。升云总部四幢楼：
+             云枢楼（A）董事会 / 总裁办     云衢楼（B）财务 / 审计
+             云章楼（C）品牌 / 传媒         云澜楼（D）会议中心 / 访客 */
+        const OA_SCHED_SEED = [
+            /* —— 080001 王审言：总裁的日程，排到晚上十点 —— */
+            { id: 'sc-a1', emp: '080001', date: '2030-12-09', start: '09:00', end: '09:40', title: '与张桓过 IT 预算', place: '云枢楼 12 层 1206', color: 'blue', priority: 'normal', done: true },
+            { id: 'sc-a2', emp: '080001', date: '2030-12-09', start: '14:00', end: '15:20', title: '长三角论坛开幕致辞定稿', place: '云枢楼 12 层 1201 董事会议室', color: 'gold', priority: 'high', done: false },
+            { id: 'sc-a3', emp: '080001', date: '2030-12-10', start: '10:00', end: '11:35', title: '集团战略周会', place: '云枢楼 12 层 1201 董事会议室', color: 'blue', priority: 'normal', done: false },
+            { id: 'sc-a4', emp: '080001', date: '2030-12-10', start: '15:30', end: '17:05', title: 'Q4 预算复盘', place: '云枢楼 8 层 101 号会议室', color: 'gold', priority: 'high', done: false },
+            { id: 'sc-a5', emp: '080001', date: '2030-12-10', start: '18:00', end: '19:35', title: '长三角论坛筹备会', place: '云澜楼 3 层 会议中心 A 厅', color: 'green', priority: 'normal', done: false },
+            { id: 'sc-a6', emp: '080001', date: '2030-12-10', start: '20:30', end: '22:00', title: '战略白皮书终稿审阅', place: '线上', color: 'blue', priority: 'low', done: false },
+            { id: 'sc-a7', emp: '080001', date: '2030-12-11', start: '09:30', end: '10:30', title: '审计一组专项汇报', place: '云衢楼 6 层 602', color: 'gold', priority: 'high', done: false },
+            { id: 'sc-a8', emp: '080001', date: '2030-12-11', start: '15:00', end: '16:00', title: '媒体专访（财经频道）', place: '云章楼 1 层 接待厅', color: 'green', priority: 'normal', done: false },
+            { id: 'sc-a9', emp: '080001', date: '2030-12-12', start: '10:00', end: '11:00', title: '董事会电话会', place: '云枢楼 12 层 1201 董事会议室', color: 'blue', priority: 'high', done: false },
+            { id: 'sc-a10', emp: '080001', date: '2030-12-12', start: '19:30', end: '21:00', title: '看《仁济宫城》片花', place: '云章楼 5 层 放映厅', color: 'green', priority: 'normal', done: false },
+            { id: 'sc-a11', emp: '080001', date: '2030-12-13', start: '09:00', end: '09:30', title: '周例会前的十分钟', place: '云枢楼 12 层 1201 董事会议室', color: 'blue', priority: 'low', done: false },
+
+            /* —— 080506 宋暄：CFO 的日程，全是数字 —— */
+            { id: 'sc-b1', emp: '080506', date: '2030-12-09', start: '10:00', end: '11:00', title: '年报口径沟通（会计所）', place: '云衢楼 6 层 601', color: 'gold', priority: 'high', done: false },
+            { id: 'sc-b2', emp: '080506', date: '2030-12-10', start: '09:30', end: '10:30', title: '财务共享中心例会', place: '云衢楼 6 层 602', color: 'gold', priority: 'normal', done: true },
+            { id: 'sc-b3', emp: '080506', date: '2030-12-10', start: '15:30', end: '17:05', title: 'Q4 预算复盘', place: '云枢楼 8 层 101 号会议室', color: 'gold', priority: 'high', done: false },
+            { id: 'sc-b4', emp: '080506', date: '2030-12-10', start: '19:00', end: '20:00', title: '《仁济宫城》预算超支复核', place: '线上', color: 'blue', priority: 'normal', done: false },
+            { id: 'sc-b5', emp: '080506', date: '2030-12-11', start: '09:00', end: '10:00', title: '关联方披露口径确认', place: '云衢楼 6 层 601', color: 'gold', priority: 'high', done: false },
+            { id: 'sc-b6', emp: '080506', date: '2030-12-11', start: '14:30', end: '15:30', title: '与审计一组过底稿', place: '云衢楼 4 层 审计一组', color: 'blue', priority: 'normal', done: false },
+            { id: 'sc-b7', emp: '080506', date: '2030-12-12', start: '11:00', end: '12:00', title: '资金池例会（银行）', place: '云衢楼 6 层 602', color: 'green', priority: 'normal', done: false },
+            { id: 'sc-b8', emp: '080506', date: '2030-12-13', start: '16:00', end: '17:00', title: '年审进场前最后一次对表', place: '云衢楼 6 层 601', color: 'gold', priority: 'high', done: false },
+
+            /* —— 940016 李眷宸：2008 年，旧版 —— */
+            { id: 'sc-c1', emp: '940016', date: '2008-12-01', start: '09:00', end: '10:30', title: '董事会碰头（非正式）', place: '总部老楼 3 层 董事长办公室', color: 'gold', priority: 'high', done: false },
+            { id: 'sc-c2', emp: '940016', date: '2008-12-01', start: '14:00', end: '15:30', title: '与财务总监过附表七', place: '总部老楼 2 层 财务总监室', color: 'blue', priority: 'normal', done: false },
+            { id: 'sc-c3', emp: '940016', date: '2008-12-01', start: '16:00', end: '17:00', title: '审计所进场前准备', place: '总部老楼 3 层 小会议室', color: 'green', priority: 'high', done: false },
+            { id: 'sc-c4', emp: '940016', date: '2008-12-05', start: '09:30', end: '12:00', title: '董事会（12 月例会）', place: '总部老楼 5 层 董事会议室', color: 'gold', priority: 'high', done: false },
+            { id: 'sc-c5', emp: '940016', date: '2008-11-28', start: '15:00', end: '16:00', title: '与王嘉恒核 0412 科目', place: '总部老楼 2 层 财务部', color: 'blue', priority: 'normal', done: true }
+        ];
+
+        function oaCalEnsure() {
+            if (!Array.isArray(OA.schedules)) OA.schedules = [];
+            /* 按 id 合并。以前只在数组不存在时播种，所以老读者的存档里
+               永远看不到后来新加的日程（用户报「日程页没有任何内容」）。 */
+            const have = {};
+            OA.schedules.forEach(x => { if (x && x.id != null) have[String(x.id)] = 1; });
+            let dirty = false;
+            OA_SCHED_SEED.forEach(se => {
+                if (!have[String(se.id)]) { OA.schedules.push(Object.assign({}, se)); dirty = true; }
+            });
+            if (dirty) { try { saveOA(); } catch (e) {} }
+            if (!OA.schedPerm || typeof OA.schedPerm !== "object") OA.schedPerm = {};
+            if (!OA.calDate) OA.calDate = oaWorldToday();
+            if (!OA.calView) OA.calView = 'day';
+            if (!OA.collapsed || typeof OA.collapsed !== "object") OA.collapsed = {};
+        }
+
         function oaCalOwner() { oaCalEnsure(); return OA.calOwner || oaMeNo(); }
         function calShift(n) {
             oaCalEnsure();
@@ -8650,7 +8702,7 @@
                     const out = cur.getMonth() !== m;
                     const dayList = oaSchedFor(owner, iso);
                     const dots = dayList.slice(0, 4).map(x => `<span class="d${x.done ? ' done' : ''}"></span>`).join('');
-                    cells += `<div class="oa-md${out ? ' out' : ''}${iso === oaISO(new Date()) ? ' today' : ''}${iso === OA.calDate ? ' sel' : ''}" data-cal-day="${iso}"><em>${cur.getDate()}</em>${dots}</div>`;
+                    cells += `<div class="oa-md${out ? ' out' : ''}${iso === oaWorldToday() ? ' today' : ''}${iso === OA.calDate ? ' sel' : ''}" data-cal-day="${iso}"><em>${cur.getDate()}</em>${dots}</div>`;
                 }
                 const wk = ['一', '二', '三', '四', '五', '六', '日'].map(w => `<span class="oa-md-w">${w}</span>`).join('');
                 month = `<div class="oa-month">${wk}${cells}</div>`;
@@ -11995,11 +12047,12 @@
             const forumEntry = document.getElementById('oaForumEntry');
             if (forumEntry) forumEntry.style.display = oaCanForum() ? '' : 'none';
             refreshOaBadges();
-            if (!oaIsLegacy()) OA.view = 'unread';
-            OA.feedWho = '';
-            OA._prevView = '';
-            OA.ctSel = '';
-            setOaView(OA.view || 'unread');
+            /* 这里绝对不能重置视图。日程翻页、切周/月视图、勾完成、点某一天——
+               全都会调用 renderOA()。以前这几行把每次重画都变成"跳回未读"，
+               表现就是用户说的「日程切换点不动」（其实是被踢到未读页了）。
+               登录时的初始视图改在 setStaff 里设置。 */
+            if (!OA.view) OA.view = "unread";
+            setOaView(OA.view);
         }
 
         /* ---------- 聊天窗 ---------- */
@@ -13360,7 +13413,7 @@
             const cNext = e.target.closest('[data-cal-next]');
             if (cNext) { calShift(1); return; }
             const cToday = e.target.closest('[data-cal-today]');
-            if (cToday) { OA.calDate = oaISO(new Date()); renderOA(); return; }
+            if (cToday) { OA.calDate = oaWorldToday(); renderOA(); return; }
             const cView = e.target.closest('[data-cal-view]');
             if (cView) { OA.calView = cView.dataset.calView === 'month' ? 'month' : 'day'; renderOA(); return; }
             const cDay = e.target.closest('[data-cal-day]');
