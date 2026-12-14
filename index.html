@@ -903,7 +903,13 @@
         .oi-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; padding: 24px 26px; border-radius: 18px; background: linear-gradient(120deg, rgba(31, 63, 102, .96), rgba(46, 90, 140, .88)), var(--hero-bg) center 30% / cover; color: #fff; }
         .oi-hero h1 { font-family: inherit; font-size: 22px; font-weight: 600; letter-spacing: 2px; margin: 0; }
         .oi-hero p { margin: 8px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, .72); letter-spacing: .4px; }
-        .oi-hero-side { text-align: right; font-size: 11.5px; color: rgba(255, 255, 255, .6); letter-spacing: .5px; line-height: 1.9; }
+        .oi-hero-side { display: flex; align-items: center; justify-content: flex-end; min-width: 0; }
+        .oi-oa-mini { display: inline-flex; align-items: center; gap: 16px; padding: 12px 16px 12px 18px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .08); color: #fff; cursor: pointer; font-family: inherit; text-align: left; max-width: 100%; transition: background .18s, border-color .18s, transform .18s; }
+        .oi-oa-mini:hover { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .52); transform: translateY(-1px); }
+        .oi-oa-mini-txt { display: flex; flex-direction: column; gap: 3px; line-height: 1.25; min-width: 0; }
+        .oi-oa-mini-txt b { font-size: 13.5px; font-weight: 600; letter-spacing: 1px; color: #fff; white-space: nowrap; }
+        .oi-oa-mini-txt em { font-style: normal; font-size: 10.5px; letter-spacing: .6px; color: rgba(255, 255, 255, .66); white-space: nowrap; }
+        .oi-oa-mini-go { display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 999px; background: #fff; color: #1F3F66; font-size: 12px; font-weight: 600; letter-spacing: .5px; white-space: nowrap; }
         .oi-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
         .oi-panel { background: #fff; border: 1px solid #E4EBF3; border-radius: 16px; padding: 18px 20px; min-width: 0; }
         .oi-panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
@@ -1012,11 +1018,6 @@
         .ck-row b { display: block; font-size: 13.5px; color: var(--text-dark); font-weight: 500; }
         .ck-row em { display: block; margin-top: 3px; font-style: normal; font-size: 11.5px; color: var(--text-light); }
         .ck-done { font-size: 11.5px; color: #2E7D4F; background: #EDF7F1; border-radius: 8px; padding: 5px 10px; }
-        .oi-oa-entry { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 18px; padding: 24px 26px; border-radius: 18px; overflow: hidden; background: linear-gradient(120deg, #152B47, #2E5A8C); color: #fff; cursor: pointer; border: 0; width: 100%; text-align: left; font-family: inherit; }
-        .oi-oa-entry::after { content: ''; position: absolute; right: -40px; top: -60px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .16), transparent 70%); }
-        .oi-oa-entry h3 { margin: 0; font-family: inherit; font-size: 19px; font-weight: 600; letter-spacing: 1.5px; }
-        .oi-oa-entry p { margin: 7px 0 0; font-size: 12px; color: rgba(255, 255, 255, .7); letter-spacing: .3px; }
-        .oi-oa-go { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 999px; background: #fff; color: #1F3F66; font-size: 12.5px; font-weight: 600; letter-spacing: 1px; z-index: 2; }
         .oi-foot { margin-top: 30px; text-align: center; font-size: 11px; color: #97A6B8; letter-spacing: .6px; line-height: 2; }
 
         /* ---------- OA ---------- */
@@ -1482,7 +1483,9 @@
             .oi-main { padding: 18px 14px 60px; }
             .oi-top { padding: 10px 14px; gap: 8px; }
             .oi-nav { display: none; }
-            .oi-hero { padding: 20px; }
+            .oi-hero { padding: 20px; flex-wrap: wrap; align-items: flex-start; }
+            .oi-hero-side { width: 100%; justify-content: flex-start; }
+            .oi-oa-mini { width: 100%; justify-content: space-between; }
             .oi-hero h1 { font-size: 18px; }
             .oa-top { height: 52px; padding: 0 12px; gap: 10px; }
             .oa-lk-txt em { display: none; }
@@ -3131,8 +3134,13 @@
                     <p>今天是 <span id="oiDate">2030 年 12 月 9 日</span>　·　集团内网已就绪，待办与公告都在这里</p>
                 </div>
                 <div class="oi-hero-side">
-                    <div>待办事项 <b id="oiTodoCount">4</b> 项</div>
-                    <div>未读邮件 <b id="oiMailCount">2847</b> 封</div>
+                    <button class="oi-oa-mini" type="button" id="oiOaEntry" aria-label="进入升云协同办公平台">
+                        <span class="oi-oa-mini-txt">
+                            <b>升云协同办公平台</b>
+                            <em>Soaring Cloud Office Automation</em>
+                        </span>
+                        <span class="oi-oa-mini-go">进入 OA ›</span>
+                    </button>
                 </div>
             </div>
 
@@ -3194,13 +3202,6 @@
                 </div>
             </div>
 
-            <button class="oi-oa-entry" type="button" id="oiOaEntry">
-                <div>
-                    <h3>升云协同办公平台</h3>
-                    <p>SoaringCloud Office Automation　·　待办 · 审批 · 日程 · 通讯 · 邮箱 · 智能助手小棉</p>
-                </div>
-                <span class="oi-oa-go">进入 OA ›</span>
-            </button>
 
             <div class="oi-foot">© 升云集团 版权所有　|　技术支持：信息技术部　|　系统版本 <span id="oiVer">v8.4.0 (2030)</span></div>
         </main>
@@ -8087,8 +8088,7 @@
             if (quitBtn) quitBtn.style.display = guest ? 'none' : '';
             const loginLink = document.querySelector('.oi-login');
             if (loginLink) loginLink.style.display = guest ? '' : 'none';
-            setText('oiTodoCount', guest ? '—' : String(OA.todos.length));
-            setText('oiMailCount', guest ? '—' : String(oaMailUnreadCount()));
+            /* 待办 / 未读邮件两个计数已从问候卡片拿掉，改成 OA 入口；这里不再给它们赋值 */
             setText('oiVer', OA_VERSION);
 
             const news = document.getElementById('oiNews');
