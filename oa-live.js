@@ -28,6 +28,12 @@
     let bootedFor = '';
     let timer = null;
     let pollTimer = null;
+    /* 广播唤醒通道：Realtime 的 WebSocket 带不上 x-oa-session 请求头，
+       所以 postgres_changes 的 RLS 在订阅侧算出来是「无身份」→ 一条也收不到。
+       改成「公共广播通道发 ping、本端带令牌 REST 拉一次」：payload 里不放任何内容，
+       数据仍然走带 x-oa-session 的 REST，私聊该藏的照样藏着。 */
+    let pingCh = null;
+    let pingAt = 0;
     let flushing = false;
 
     const st = {
@@ -96,7 +102,7 @@
             sysMsg();
             flushQueue();
             subscribe();
-            try { OALive.startPolling(20000); } catch (e) {}
+            try { OALive.startPolling(10000); } catch (e) {}
         } catch (e) {
             st.mode = 'legacy'; st.status = 'error';
             st.msg = String(e && e.message) === 'NO_TABLES'
@@ -125,7 +131,24 @@
                 if (s === 'SUBSCRIBED') { st.msg = '实时通道：已连接'; sysMsg(); }
                 else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') { st.msg = '实时通道中断，重连中（改动仍会保存）'; sysMsg(); }
             });
+            /* 广播唤醒（真正起作用的那条路）：别人一写，我这边收到 ping 就拉一轮增量，
+               所以「互发消息」在 1 秒内能看到，不用等 20 秒兜底轮询。 */
+            if (pingCh) { try { client.removeChannel(pingCh); } catch (e) {} pingCh = null; }
+            pingCh = client.channel('oa-ping-' + v);
+            pingCh.on('broadcast', { event: 'tick' }, () => {
+                const now = Date.now();
+                if (now - pingAt < 600) return;
+                pingAt = now;
+                try { OALive.pullAll().catch(() => {}); } catch (e) {}
+            });
+            pingCh.subscribe();
         } catch (e) { st.msg = '实时订阅失败：' + ((e && e.message) || e); sysMsg(); }
+    }
+
+    function pingAll() {
+        try {
+            if (pingCh && pingCh.send) pingCh.send({ type: 'broadcast', event: 'tick', payload: { t: Date.now() } });
+        } catch (e) {}
     }
 
     function onRow(table, p) {
@@ -523,6 +546,7 @@
                     body: JSON.stringify(job.rows)
                 });
                 st.lastSyncAt = Date.now();
+                pingAll();
                 return;
             }
             const r = await sbRest(TABLE_OF[job.kind] + '?on_conflict=id', {
@@ -532,6 +556,7 @@
             });
             if (!r.ok) throw new Error('HTTP ' + r.status);
             st.lastSyncAt = Date.now();
+            pingAll();
             st.msg = '实时通道：已同步 ' + job.rows.length + ' 条';
             sysMsg();
         } catch (e) {
@@ -580,7 +605,8 @@
         /* 删除一条（本地已经 splice 掉） */
         remove(kind, id) {
             if (st.mode !== 'live' || !id) return false;
-            sbRest(TABLE_OF[kind] + '?id=eq.' + encodeURIComponent(id) + '&ver=eq.' + verOf(), { method: 'DELETE' }).catch(() => {});
+            sbRest(TABLE_OF[kind] + '?id=eq.' + encodeURIComponent(id) + '&ver=eq.' + verOf(), { method: 'DELETE' })
+                .then(() => pingAll()).catch(() => {});
             return true;
         },
 
@@ -731,7 +757,8 @@
         /* 退出登录：断开订阅、淡掉会话令牌；本地数据保留 */
         shutdown() {
             try { if (client && channel) client.removeChannel(channel); } catch (e) {}
-            channel = null;
+            try { if (client && pingCh) client.removeChannel(pingCh); } catch (e) {}
+            channel = null; pingCh = null;
             this.stopPolling();
             setSid('');
             st.mode = 'legacy';
