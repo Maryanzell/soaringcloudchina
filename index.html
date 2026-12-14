@@ -6365,7 +6365,7 @@
         // 旧版是 2008 年 11 月案发前的系统，不是 2012 年。—— 全站旧版时间统一从 LEGACY_EPOCH 派生（见 oa-slice.js）
         const OA_VERSION_OLD = 'v1.7.6 (2008)';
         let OA_VERSION = OA_VERSION_NEW;
-        const OA_SEED = 'org-2030-12-14b';
+        const OA_SEED = 'org-2030-12-14c';
         const OA_SEED_OLD = 'legacy-2008-1201';
 
         /* ============================================================
@@ -7287,7 +7287,20 @@
                     (p.todos || []).forEach(t => { if (!Array.isArray(oa.todos)) oa.todos = []; pushById(oa.todos, t); });
                     (p.approvals || []).forEach(a => { if (!Array.isArray(oa.approvals)) oa.approvals = []; pushById(oa.approvals, a); });
                     (p.feeds || []).forEach(f => { if (!Array.isArray(oa.feeds)) oa.feeds = []; pushById(oa.feeds, f); });
-                    (p.threads || []).forEach(th => { if (!Array.isArray(oa.threads)) oa.threads = []; if (!oa.threads.some(x => x && x.a === th.a && x.b === th.b)) oa.threads.push(th); });
+                    /* 同一个"名字对"在文件里可能有两段——两个人各写一段，或者同一件事从两端各写一遍。
+                       以前这里见到重名就整段丢掉，于是后写的那段剧情永远看不见。
+                       改成合并：按（发言人 + 内容 + 时间）去重，再按时间排好。 */
+                    (p.threads || []).forEach(th => {
+                        if (!Array.isArray(oa.threads)) oa.threads = [];
+                        const samePair = x => x && ((x.a === th.a && x.b === th.b) || (x.a === th.b && x.b === th.a));
+                        const ex = oa.threads.find(samePair);
+                        if (!ex) { oa.threads.push(th); return; }
+                        if (!Array.isArray(ex.msgs)) ex.msgs = [];
+                        const tk = m => String((m && m.from) || '') + '|' + String((m && m.t) || '') + '|' + String((m && m.time) || '');
+                        const seen = new Set(ex.msgs.map(tk));
+                        (th.msgs || []).forEach(m => { const k = tk(m); if (!seen.has(k)) { seen.add(k); ex.msgs.push(m); } });
+                        ex.msgs.sort((x1, x2) => String(x1 && x1.time || '').localeCompare(String(x2 && x2.time || '')));
+                    });
                     if (p.mail || p.dropPublicMail) {
                         if (!oa.mail) oa.mail = { list: [] };
                         if (!Array.isArray(oa.mail.list)) oa.mail.list = [];
